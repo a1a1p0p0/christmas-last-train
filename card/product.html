@@ -4,7 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101326">
-<title>圣诞夜最后一班列车</title>
+<title>圣诞夜最后一班列车</title><script>/* 紧凑链接编解码：字段数组→UTF8→LZ77→base64url，自有域名 ?d= 一行链接，无第三方短链 */
+var GiftCodec=(function(){
+var DEF=['小鱼','东','有些照片很普通，\n但因为里面有你，\n我一直舍不得删。♡','一格一格的冬天，\n都是和你一起过的。','后来发现，\n那些很喜欢的日子，\n好像都有你的影子。','想把那些没来得及\n说出口的话，\n都留在这个冬天。','圣诞快乐 · 2026.12.25',null,''];
+function msgDef(to){return '圣诞夜最后一班列车，\n只停你这一站。\n\n圣诞快乐，亲爱的'+to+'。\n我喜欢你。'}
+function lzEnc(b){var out=[],lit=[],map={},i=0;
+ function flush(){while(lit.length){var n=Math.min(128,lit.length);out.push(n-1);for(var k=0;k<n;k++)out.push(lit[k]);lit=lit.slice(n)}}
+ while(i<b.length){var best=0,boff=0;
+  if(i+2<b.length){var key=(b[i]<<16)|(b[i+1]<<8)|b[i+2],list=map[key]||[];
+   for(var j=list.length-1;j>=0&&j>=list.length-8;j--){var p=list[j],off=i-p;if(off>65535)break;
+    var l=0;while(i+l<b.length&&l<130&&b[p+l]===b[i+l])l++;
+    if(l>=3&&l>best){best=l;boff=off;if(l>=130)break}}
+   list.push(i);map[key]=list}
+  if(best>=3){flush();out.push(128+(best-3),(boff-1)>>8,(boff-1)&255);
+   for(var k2=1;k2<best&&i+k2+2<b.length;k2++){var kk=(b[i+k2]<<16)|(b[i+k2+1]<<8)|b[i+k2+2];(map[kk]=map[kk]||[]).push(i+k2)}
+   i+=best}
+  else{lit.push(b[i]);i++}}
+ flush();return new Uint8Array(out)}
+function lzDec(b){var out=[],i=0;
+ while(i<b.length){var c=b[i++];
+  if(c<128){for(var k=0;k<=c;k++)out.push(b[i++])}
+  else{var l=(c-128)+3,off=((b[i]<<8)|b[i+1])+1;i+=2;
+   for(var k2=0;k2<l;k2++)out.push(out[out.length-off])}}
+ return new Uint8Array(out)}
+function b64u(b){var s='';for(var i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));
+ return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function ub64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';
+ var bin=atob(s),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b}
+/* f=[to,from,c1,c2,c3,c4,foot,msg,ph]，ph 为 ~ 分隔槽位（deed 去 clt- 前缀、!完整URL、=n 复用第n槽） */
+function encode(f){var a=f.slice();
+ for(var i=0;i<7;i++)if(a[i]===DEF[i])a[i]='';
+ if(a[7]===msgDef(a[0]||DEF[0])||a[7]===msgDef(DEF[0]))a[7]='';
+ while(a.length&&a[a.length-1]==='')a.pop();
+ return b64u(lzEnc(new TextEncoder().encode(JSON.stringify(a))))}
+function decode(t){var a=JSON.parse(new TextDecoder().decode(lzDec(ub64(t)))),f=[];
+ for(var i=0;i<9;i++)f[i]=a[i]||'';
+ for(var i2=0;i2<7;i2++)if(!f[i2])f[i2]=DEF[i2];
+ if(!f[7])f[7]=msgDef(f[0]);
+ if(f[8]){var slots=f[8].split('~');f[8]=slots.map(function(e,i){
+   if(e.charAt(0)==='=')e=slots[+e.slice(1)];
+   return e.charAt(0)==='!'?e:'clt-'+e}).join('~')}
+ return f}
+/* 收礼人页首帧前：?d= 解码展开为旧参数（replaceState），下游逻辑与旧长链完全一致 */
+function expand(){try{var q=new URLSearchParams(location.search),d=q.get('d');if(!d)return;
+ var f=decode(d),keys=['to','from','c1','c2','c3','c4','foot','msg','ph'],p=new URLSearchParams();
+ keys.forEach(function(k,i){if(f[i])p.set(k,f[i])});
+ q.forEach(function(v,k){if(k!=='d'&&!p.has(k))p.set(k,v)});
+ history.replaceState(null,'',location.pathname+'?'+p.toString())}catch(e){}}
+return{encode:encode,decode:decode,expand:expand,msgDef:msgDef};
+})();
+GiftCodec.expand();</script>
 <script>/* 首帧前应用收礼人名字，防默认名闪现 */
 (function(){var q=new URLSearchParams(location.search);
 var clean=function(v,f){v=String(v||'').replace(/[\u0000-\u001f\u007f]/g,'').trim();return Array.from(v).slice(0,12).join('')||f};
