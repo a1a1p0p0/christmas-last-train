@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>圣诞回忆明信片</title>
+<style>
+@font-face{font-family:'LongCang';src:local('LongCang');font-display:swap}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0a1428;font-family:'LongCang',serif;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1080px;height:1920px;flex:none;transform-origin:center;overflow:hidden;background:#10203f;touch-action:none;perspective:1600px}
+.layer{position:absolute;left:0;pointer-events:none;user-select:none;-webkit-user-drag:none}
+#bg{top:0;width:1080px;height:1920px}
+/* ---- 三景深飘雪（远/中在明信片后，近景虚化在前并避让面部文字） ---- */
+#snowBack,#snowFront{position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none}
+#snowBack{z-index:1}
+.scene{z-index:2}
+#snowFront{z-index:15}
+/* ---- 场景容器 ---- */
+.scene{position:absolute;inset:0;will-change:transform,opacity,filter;visibility:hidden}
+.scene.on{visibility:visible}
+.plate{position:absolute;inset:0;width:1080px;height:1920px}
+.slot{position:absolute;overflow:hidden}
+.slot img{width:100%;height:100%;object-fit:cover;object-position:center 28%}
+.hand{position:absolute;color:#37302a;white-space:pre-line;pointer-events:none}
+/* 场景0 明信片 */
+#cardGroup{position:absolute;left:0;top:195px;width:1080px;height:1505px;will-change:transform,filter;transform-origin:50% 62%}
+#photoBox{position:absolute;left:105px;top:65px;width:895px;height:675px;overflow:hidden;
+ clip-path:polygon(0% 12.6%,93.9% 0%,100% 89.6%,4.5% 100%)}
+#photo{width:100%;height:100%;object-fit:cover;object-position:center 28%}
+#cardLayer,#stickers{top:0;width:1080px;height:1505px}
+#cardText{left:246px;top:928px;width:540px;transform:rotate(-1.1deg);font-size:52px;line-height:1.78;letter-spacing:2px}
+#cardFoot{left:250px;top:1332px;width:520px;transform:rotate(-1.1deg);color:#4a4038;
+ font-size:38px;letter-spacing:1px;white-space:nowrap}
+#cardFoot .date{letter-spacing:0;font-size:36px}
+/* 信封 */
+#envPocket{left:50px;top:1220px;width:980px;height:700px;z-index:6;
+ filter:drop-shadow(0 -14px 30px rgba(0,0,0,.5))}
+#envFlapWrap{position:absolute;left:50px;top:1220px;width:980px;height:430px;z-index:7;
+ transform-origin:50% 0;will-change:transform;transform-style:preserve-3d}
+#envFlapWrap img{position:absolute;inset:0;width:980px;height:430px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#flapInner{transform:rotateX(180deg)}
+#seal{position:absolute;left:406px;top:1488px;width:268px;height:268px;z-index:8;cursor:pointer;
+ filter:drop-shadow(0 10px 22px rgba(0,0,0,.55));will-change:transform,opacity}
+#sealHint{position:absolute;left:0;right:0;top:1010px;z-index:8;text-align:center;color:#f3e7cf;
+ font-size:44px;letter-spacing:8px;text-shadow:0 2px 18px rgba(0,0,0,.75);pointer-events:none}
+#envTitle{position:absolute;left:0;right:0;top:1815px;z-index:8;text-align:center;color:#7a3b34;
+ font-size:52px;letter-spacing:4px;pointer-events:none}
+/* 场景文字/照片槽（坐标按底板标定） */
+.film-slot{left:252px;width:540px;height:292px;border-radius:14px;transform:rotate(-.6deg)}
+#film1{top:288px}#film2{top:620px}#film3{top:952px}
+#filmText{left:190px;top:1345px;width:640px;font-size:46px;line-height:1.7;letter-spacing:2px;transform:rotate(-.8deg)}
+#journalSlot{left:208px;top:368px;width:612px;height:508px;transform:rotate(.4deg)}
+#journalText{left:185px;top:1065px;width:660px;font-size:48px;line-height:2.05;letter-spacing:2px;transform:rotate(.3deg)}
+#transSlot{left:202px;top:448px;width:672px;height:512px;border-radius:18px;transform:rotate(-.5deg)}
+#transText{left:215px;top:1130px;width:640px;font-size:50px;line-height:1.95;letter-spacing:2px;color:#43382e;transform:rotate(-.6deg)}
+#letterText{left:235px;top:560px;width:610px;font-size:56px;line-height:2.0;letter-spacing:3px;transform:rotate(1.2deg)}
+#letterSign{left:430px;top:1330px;width:420px;font-size:50px;letter-spacing:3px;text-align:right;transform:rotate(1.2deg)}
+/* UI */
+#hint{position:absolute;left:0;right:0;bottom:56px;z-index:20;text-align:center;color:#f3e7cf;
+ font-size:42px;letter-spacing:6px;text-shadow:0 2px 16px rgba(0,0,0,.8);pointer-events:none;transition:opacity .4s}
+#dots{position:absolute;right:34px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:18px}
+#dots i{width:13px;height:13px;border-radius:50%;background:rgba(243,231,207,.35);display:block}
+#dots i.on{background:#e8c37a;box-shadow:0 0 12px #e8c37a}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:none;gap:10px;z-index:30}
+#bar{flex-wrap:nowrap;max-width:98vw}#bar button{font-family:inherit;font-size:14px;padding:8px 11px;white-space:nowrap;border-radius:999px;border:1px solid #c9a45c;
+ background:rgba(20,16,12,.72);color:#f3e7cf}
+#panel{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;width:min(92vw,430px);z-index:30;
+ background:rgba(24,20,16,.94);border:1px solid #c9a45c;border-radius:16px;padding:16px;display:none;color:#f3e7cf}
+#panel textarea,#panel input{width:100%;margin:6px 0;padding:9px;border-radius:9px;border:1px solid #77603c;
+ background:#171310;color:#f3e7cf;font-family:inherit;font-size:17px}
+#panel .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#panel button{font-family:inherit;font-size:16px;padding:7px 14px;border-radius:999px;border:1px solid #c9a45c;background:#2a2118;color:#f3e7cf}
+
+/* ---- 整合：纸质车票标签 / 最终纪念构图 ---- */
+.ticket{position:absolute;pointer-events:none;filter:drop-shadow(0 14px 26px rgba(20,8,10,.45))}
+.ticket img{width:100%;display:block}
+.ticket .tk-dest{position:absolute;left:11%;top:12%;color:#7a3b34;letter-spacing:.35em}
+.ticket .tk-name{position:absolute;left:11%;top:30%;color:#4a2c28;letter-spacing:.12em;white-space:nowrap}
+.ticket .tk-foot{position:absolute;left:11%;bottom:11%;color:#7a3b34;letter-spacing:.08em;white-space:nowrap}
+.ticket .tk-stub{position:absolute;right:4%;top:64%;color:#702632;letter-spacing:.14em}
+#envTicket{left:74px;top:1286px;width:472px;z-index:9;transform:rotate(-5deg);will-change:transform,opacity}
+#envTicket .tk-dest{font-size:29px}#envTicket .tk-name{font-size:70px;top:27%}#envTicket .tk-foot{font-size:27px;bottom:8%}#envTicket .tk-stub{font-size:25px}
+#finalTicket{left:196px;top:1478px;width:688px;z-index:6;transform:rotate(-3deg)}
+#finalTicket .tk-dest{font-size:40px}#finalTicket .tk-name{font-size:104px;top:27%}#finalTicket .tk-foot{font-size:38px;bottom:8%}#finalTicket .tk-stub{font-size:36px}
+#finalPhoto{position:absolute;left:92px;top:232px;width:264px;z-index:5;background:#f6efe2;padding:14px 14px 52px;
+ transform:rotate(-6deg);box-shadow:0 18px 38px rgba(10,6,14,.5);pointer-events:none}
+#finalPhoto img{width:100%;height:212px;object-fit:cover;object-position:center 28%;display:block}
+#finalPhoto figcaption{text-align:center;color:#7a3b34;font-size:34px;margin-top:6px;letter-spacing:3px}
+#letterText{left:228px;width:668px;font-size:52px;line-height:1.95}
+</style></head><body>
+<div id="wrap"><div id="stage">
+ <img id="bg" class="layer" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a0" alt="">
+ <canvas id="snowBack" width="1080" height="1920"></canvas>
+
+ <!-- 场景0：拍立得明信片 -->
+ <section class="scene on" id="scene0">
+  <div id="cardGroup">
+   <div id="photoBox"><img id="photo" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a1" alt=""></div>
+   <img id="cardLayer" class="layer" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a2" alt="">
+   <img id="stickers" class="layer" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a3" alt="">
+   <div id="cardText" class="hand">有些照片很普通，
+但因为里面有你，
+我一直舍不得删。♡</div>
+   <div id="cardFoot" class="hand">圣诞快乐 · <span class="date">2026.12.25</span></div>
+  </div>
+  <img id="envPocket" class="layer" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a4" alt="">
+  <div id="envFlapWrap">
+   <img id="flapOuter" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a5" alt="">
+   <img id="flapInner" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a6" alt="">
+  </div>
+  <img id="seal" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a7" alt="火漆">
+  <div class="ticket" id="envTicket"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a8" alt=""><span class="tk-dest">目的地</span><span class="tk-name tkTo">小鱼</span><span class="tk-foot tkFoot">东赠 · 12月25日</span><span class="tk-stub">圣诞专列</span></div>
+  <div id="sealHint">轻点火漆，拆开这封信</div>
+  <div id="envTitle">给你的圣诞情书</div>
+ </section>
+
+ <!-- 场景1：胶卷回忆 -->
+ <section class="scene" id="scene1">
+  <img class="plate" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a9" alt="">
+  <div class="slot film-slot" id="film1"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a10" alt=""></div>
+  <div class="slot film-slot" id="film2"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a11" alt=""></div>
+  <div class="slot film-slot" id="film3"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a12" alt=""></div>
+  <div id="filmText" class="hand">一格一格的冬天，
+都是和你一起过的。</div>
+ </section>
+
+ <!-- 场景2：情侣手账 -->
+ <section class="scene" id="scene2">
+  <img class="plate" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a13" alt="">
+  <div class="slot" id="journalSlot"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a14" alt=""></div>
+  <div id="journalText" class="hand">后来发现，
+那些很喜欢的日子，
+好像都有你的影子。</div>
+ </section>
+
+ <!-- 场景3：半透明信纸 -->
+ <section class="scene" id="scene3">
+  <img class="plate" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a15" alt="">
+  <div class="slot" id="transSlot"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a16" alt=""></div>
+  <div id="transText" class="hand">想把那些没来得及
+说出口的话，
+都留在这个冬天。</div>
+ </section>
+
+ <!-- 场景4：最终表白情书 -->
+ <section class="scene" id="scene4">
+  <img class="plate" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a17" alt="">
+  <div id="letterText" class="hand">圣诞夜最后一班列车，
+只停你这一站。
+
+圣诞快乐，亲爱的小鱼。
+我喜欢你。</div>
+  <div id="letterSign" class="hand">—— 东</div>
+  <figure id="finalPhoto"><img id="finalPhotoImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a18" alt=""><figcaption class="tkCap">我们的冬天</figcaption></figure>
+  <div class="ticket" id="finalTicket"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-asset="a19" alt=""><span class="tk-dest">目的地</span><span class="tk-name tkTo">小鱼</span><span class="tk-foot tkFoot">东赠 · 12月25日</span><span class="tk-stub">圣诞专列</span></div>
+ </section>
+
+ <canvas id="snowFront" width="1080" height="1920"></canvas>
+ <div id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+ <div id="hint"></div>
+</div></div>
+<div id="bar">
+ <button id="btnPanel">定制照片文案</button><button id="btnSave">保存高清图</button><button id="btnSaveTicket">保存纪念车票</button><button id="btnReplay">重新拆信</button>
+</div>
+<div id="panel">
+ <label>明信片文案</label><textarea id="inText" rows="3"></textarea>
+ <label>落款</label><input id="inFoot">
+ <label>情书</label><textarea id="inLetter" rows="4"></textarea>
+ <label>署名</label><input id="inSign">
+ <label>替换照片（横竖自动适配）</label><input id="inPhoto" type="file" accept="image/*">
+ <div class="row"><button id="btnClose">完成</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage'),group=$('cardGroup'),pocket=$('envPocket'),flap=$('envFlapWrap'),
+ seal=$('seal'),sealHint=$('sealHint'),envTitle=$('envTitle'),hint=$('hint'),bar=$('bar');
+const scenes=[0,1,2,3,4].map(i=>$('scene'+i));
+const dots=[...document.querySelectorAll('#dots i')];
+const q=new URLSearchParams(location.search),CLEAN=q.has('clean');
+function fit(){const s=Math.min(innerWidth/1080,innerHeight/1920);stage.style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+const scaleF=()=>Math.min(innerWidth/1080,innerHeight/1920);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const easeOut=t=>1-Math.pow(1-t,3);
+
+/* 状态：sealed -> opening(约1.6s自动) -> peek(等拖) -> pulling -> settled -> scroll */
+let state='sealed',p=0,vel=0,tilt=0,dragging=false,lastY=0,lastX=0,lastT=0,anim=null;
+let sceneIdx=0,scroll=0,scrollVel=0; /* scroll: 连续场景位置 0..4 */
+const TRAVEL=1080,PEEK=.22;
+function renderCard(){
+ const y=TRAVEL*(1-p),rot=-2.8*(1-p)+tilt;
+ const bend=Math.sin(clamp(p,0,1)*Math.PI)*2.2+tilt*.8;      /* 纸张弯曲 */
+ const lift=Math.sin(clamp(p,0,1)*Math.PI);
+ group.style.transform=`translateY(${y}px) rotate(${rot}deg) rotateX(${bend*1.6}deg) skewX(${bend*.45}deg) scale(${1+lift*.012})`;
+ group.style.filter=`drop-shadow(${-tilt*9}px ${26+lift*46}px ${30+lift*38}px rgba(0,0,0,${.34+lift*.22}))`;
+ const envOut=clamp((p-.55)/.45,0,1);
+ pocket.style.transform=`translateY(${envOut*760}px) rotate(${envOut*2.2}deg)`;
+ pocket.style.opacity=String(1-envOut);
+ flap.style.opacity=String(1-clamp(p/.3,0,1));
+ envTitle.style.opacity=String(1-clamp(p/.25,0,1));
+}
+function renderScenes(){
+ scenes.forEach((el,i)=>{
+  const d=i-scroll,ad=Math.abs(d);
+  el.classList.toggle('on',ad<0.99);
+  if(ad>=0.99)return;
+  let tr='',op=1,fil='';
+  if(i===0){tr=`translateY(${d*1920}px)`}
+  else if(i===1){tr=`translateY(${d*1920}px) rotate(${d*-2.4}deg)`}                    /* 胶卷滑入 */
+  else if(i===2){tr=`translateY(${d*1920}px) rotateY(${d*-38}deg)`;op=1-ad*.25}          /* 手账翻页 */
+  else if(i===3){tr=`translateY(${d*1920}px) scale(${1-ad*.06})`;op=1-ad*.55;fil=`blur(${ad*7}px) brightness(${1+ad*.25})`} /* 半透明浮现 */
+  else{tr=`translateY(${d*1920}px) scale(${1-ad*.1}) rotate(${d*1.6}deg)`;fil=`drop-shadow(0 0 ${60*(1-ad)}px rgba(232,195,122,.45))`} /* 情书金光 */
+  el.style.transform=tr;el.style.opacity=String(clamp(op,0,1));el.style.filter=fil;
+ });
+ dots.forEach((el,i)=>el.classList.toggle('on',i===Math.round(scroll)));
+ hint.textContent = state==='settled'||state==='scroll'
+   ? (scroll<3.6?'继续向下拉，还有回忆':'这是最后一页了 ♡') : '';
+ hint.style.opacity=(state==='settled'||state==='scroll')&&!CLEAN?'1':'0';
+ bar.style.display=(state==='settled'||state==='scroll')&&!CLEAN?'flex':'none';
+}
+function render(){renderCard();renderScenes()}
+
+/* 火漆解封：点火漆 -> 裂开 -> 封盖后翻 -> 露角，自动段约1.6s */
+function openEnvelope(){
+ if(state!=='sealed')return;state='opening';snowPulse(1);
+ sealHint.style.opacity='0';
+ const envTk=$('envTicket');
+ envTk.animate([{transform:'rotate(-5deg)',opacity:1},{transform:'translate(-120px,-190px) rotate(-16deg)',opacity:0}],{duration:900,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'});
+ const t0=performance.now();
+ const step=now=>{
+  const t=(now-t0)/1000;
+  if(t<.45){const u=easeOut(t/.45);                                   /* 火漆解除 */
+   seal.style.transform=`scale(${1+u*.16}) rotate(${u*-9}deg) translateY(${u*26}px)`;
+   seal.style.opacity=String(1-u);}
+  else if(t<1.15){const u=easeOut((t-.45)/.7);                        /* 封盖向后翻开 */
+   seal.style.opacity='0';
+   flap.style.transform=`rotateX(${-178*u}deg)`;
+   flap.style.zIndex=u>.5?'3':'7';}
+  else if(t<1.65){const u=easeOut((t-1.15)/.5);                       /* 明信片露出一角 */
+   flap.style.transform='rotateX(-178deg)';flap.style.zIndex='3';
+   p=PEEK*u;renderCard();}
+  else{p=PEEK;state='peek';sealHint.textContent='向上慢慢抽出明信片';sealHint.style.opacity='1';
+   sealHint.style.top='300px';render();return}
+  anim=requestAnimationFrame(step)};
+ anim=requestAnimationFrame(step);
+}
+seal.addEventListener('pointerdown',e=>{e.stopPropagation();openEnvelope()});
+
+function settleCard(target){
+ cancelAnimationFrame(anim);
+ const step=()=>{const d=target-p;vel=vel*.8+d*.15;p+=vel;tilt*=.88;
+  if(Math.abs(d)<.0009&&Math.abs(vel)<.0009){p=target;vel=0;
+   if(target===1){state='settled';sealHint.style.opacity='0';snowPulse(1)}render();return}
+  render();anim=requestAnimationFrame(step)};
+ anim=requestAnimationFrame(step);
+}
+function settleScroll(target){
+ cancelAnimationFrame(anim);
+ const step=()=>{const d=target-scroll;scrollVel=scrollVel*.8+d*.14;scroll+=scrollVel;
+  if(Math.abs(d)<.001&&Math.abs(scrollVel)<.001){scroll=target;scrollVel=0;sceneIdx=target;snowPulse(.9);render();return}
+  render();anim=requestAnimationFrame(step)};
+ anim=requestAnimationFrame(step);
+}
+stage.addEventListener('pointerdown',e=>{
+ if(state==='sealed'){openEnvelope();return}
+ if(state==='opening')return;
+ dragging=true;lastY=e.clientY;lastX=e.clientX;lastT=performance.now();vel=0;scrollVel=0;
+ cancelAnimationFrame(anim);stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{
+ if(!dragging)return;
+ const s=scaleF(),dy=(e.clientY-lastY)/s,dx=(e.clientX-lastX)/s,now=performance.now(),dt=Math.max(8,now-lastT);
+ if(state==='peek'||state==='pulling'){
+  state='pulling';
+  const dp=-dy/TRAVEL;p=clamp(p+dp,0,1);
+  vel=dp/dt*16;tilt=clamp(dx*.06+vel*-22,-3,3);
+ }else if(state==='settled'||state==='scroll'){
+  state='scroll';
+  const ds=dy/1500;scroll=clamp(scroll+ds,0,4);   /* 向下拉 = 下一张 */
+  scrollVel=ds/dt*16;
+ }
+ snowPulse(.5); /* 拖动抽卡/下拉期间持续增强，松手后回落 */
+ lastY=e.clientY;lastX=e.clientX;lastT=now;render()});
+const release=()=>{if(!dragging)return;dragging=false;
+ if(state==='pulling')settleCard(p>.45||vel>.012?1:PEEK);
+ else if(state==='scroll'){const t=clamp(Math.round(scroll+scrollVel*6),0,4);settleScroll(t)}};
+stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
+
+
+/* ================= 三景深飘雪 =================
+   参考抖音雪花特效调低：密度约-40%（静止阅读约82片、抽卡峰值132片）、
+   亮度约-30%（远α≤.34/中α≤.42/近α≤.18，参考近景光斑α约.5-.9）。
+   远/中层在明信片之后，只出现在背景与卡片周围，天然不遮人脸文字；
+   近景虚化层在前景，进入面部/文字避让区自动淡至约6%。
+   保存高清图走独立 Canvas 按层重绘，不绘制雪层，收藏图干净。 */
+const SNOW_BASE=.62, SNOW_MAX=1.0;
+let snowLevel=SNOW_BASE, snowBoost=0;
+const snowReduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function snowPulse(a=1){ if(!snowReduced) snowBoost=Math.max(snowBoost,a); }
+const SNOW_ZONES=[ /* 每场景 [面部区, 文字区]（舞台坐标 x0,y0,x1,y1） */
+ [[180,280,940,820],[200,1080,850,1560]],   /* 明信片 */
+ [[220,270,830,1260],[160,1320,870,1540]],  /* 胶卷 */
+ [[180,340,850,900],[155,1040,880,1440]],   /* 手账 */
+ [[175,420,900,990],[185,1100,890,1470]],   /* 半透明信纸 */
+ [[200,520,880,1480]]                        /* 情书 */
+];
+function snowZoneFactor(x,y){
+ let f=1; const lo=Math.floor(clamp(scroll,0,4)), hi=Math.min(4,lo+1);
+ for(const idx of (lo===hi?[lo]:[lo,hi]))
+  for(const [x0,y0,x1,y1] of SNOW_ZONES[idx]){
+   const dx=Math.max(x0-x,0,x-x1), dy=Math.max(y0-y,0,y-y1);
+   const d=Math.hypot(dx,dy);
+   f=Math.min(f,.06+.94*clamp(d/120,0,1));
+  }
+ return f;
+}
+(function initSnow(){
+ const back=$('snowBack').getContext('2d'), front=$('snowFront').getContext('2d');
+ let seed=20261225;
+ const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ const rr=(a,b)=>a+rnd()*(b-a);
+ function sprite(inner,mid){ /* 预渲染柔边雪点，避免逐片 shadowBlur */
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,inner);gr.addColorStop(mid,'rgba(255,252,246,.55)');
+  gr.addColorStop(1,'rgba(255,252,246,0)');
+  g.fillStyle=gr;g.fillRect(0,0,128,128);return c;
+ }
+ const sprSoft=sprite('rgba(255,252,246,.95)',.35);   /* 远/中：小而清晰 */
+ const sprBlur=sprite('rgba(255,250,242,.75)',.12);   /* 近：大而虚化 */
+ const LAYERS=[
+  {n:72,r:[1.6,3.4], v:[22,42], a:[.16,.34], sway:[6,14],  spr:sprSoft, ctx:back},  /* 远景 */
+  {n:46,r:[3.0,6.0], v:[45,80], a:[.22,.42], sway:[10,22], spr:sprSoft, ctx:back},  /* 中景 */
+  {n:14,r:[15,34],   v:[55,95], a:[.10,.18], sway:[14,30], spr:sprBlur, ctx:front}  /* 近景虚化 */
+ ];
+ const flakes=[];
+ for(const L of LAYERS) for(let i=0;i<L.n;i++) flakes.push({
+  L,x:rnd()*1080,y:rnd()*1920,r:rr(...L.r),v:rr(...L.v),a:rr(...L.a),
+  sway:rr(...L.sway),freq:rr(.25,.7),phase:rnd()*6.283,th:rnd()});
+ let last=performance.now(), activeCount=0;
+ function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000;
+  snowBoost*=Math.exp(-dt/1.7);                                   /* 增强后约3-4秒回落 */
+  const target=snowReduced?.35:Math.min(SNOW_MAX,SNOW_BASE+.55*snowBoost);
+  snowLevel+=(target-snowLevel)*Math.min(1,dt*2.4);               /* 静止阅读逐渐减弱 */
+  const wind=Math.sin(t*.13)*7;
+  back.clearRect(0,0,1080,1920); front.clearRect(0,0,1080,1920);
+  activeCount=0;
+  for(const f of flakes){
+   f.y+=f.v*dt*(.85+.3*snowLevel);
+   f.x+=(wind+Math.sin(t*f.freq*6.283+f.phase)*f.sway)*dt;
+   if(f.y>1920+f.r*3){f.y=-f.r*3;f.x=rnd()*1080}
+   if(f.x<-60)f.x+=1200; else if(f.x>1140)f.x-=1200;
+   if(f.th>=snowLevel) continue;
+   activeCount++;
+   let a=f.a*clamp((snowLevel-f.th)/.12,0,1);                     /* 密度增减平滑淡入淡出 */
+   if(f.L.ctx===front) a*=snowZoneFactor(f.x,f.y);                /* 近景避让面部/文字 */
+   if(a<.004) continue;
+   const d=f.r*6; f.L.ctx.globalAlpha=a;
+   f.L.ctx.drawImage(f.L.spr,f.x-d/2,f.y-d/2,d,d);
+  }
+  back.globalAlpha=front.globalAlpha=1;
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+ window.__snow={get level(){return snowLevel},get boost(){return snowBoost},
+  get active(){return activeCount},total:flakes.length,pulse:snowPulse,
+  layers:LAYERS.map(L=>L.n)};
+ if(q.get('snow')==='boost') snowPulse(1);
+})();
+
+/* 定制 */
+const panel=$('panel');
+$('inText').value=$('cardText').textContent;$('inFoot').value='圣诞快乐 · 2026.12.25';
+$('inLetter').value=$('letterText').textContent;$('inSign').value='东';
+if(q.get('to')){$('letterText').textContent=$('letterText').textContent.replace('小鱼',q.get('to'));
+ $('inLetter').value=$('letterText').textContent}
+if(q.get('from')){$('letterSign').textContent='—— '+q.get('from');$('inSign').value=q.get('from')}
+{const to=q.get('to')||'小鱼',from=q.get('from')||'东';
+ document.querySelectorAll('.tkTo').forEach(e=>e.textContent=to);
+ document.querySelectorAll('.tkFoot').forEach(e=>e.textContent=from+'赠 · 12月25日');
+ window.__names={to,from}}
+if(q.get('msg')){$('letterText').textContent=q.get('msg');$('inLetter').value=q.get('msg')}
+
+if(q.get('c1'))$('cardText').textContent=q.get('c1');
+if(q.get('c2'))$('filmText').textContent=q.get('c2');
+if(q.get('c3'))$('journalText').textContent=q.get('c3');
+if(q.get('c4'))$('transText').textContent=q.get('c4');
+if(q.get('foot')){const v=q.get('foot'),m=v.match(/^(.*?)([\d.]+)\s*$/);$('cardFoot').innerHTML=m?m[1]+'<span class="date">'+m[2]+'</span>':v}
+if(q.get('photo')&&/^(https:|blob:)/.test(q.get('photo'))){const u=q.get('photo');$('photo').src=u;$('finalPhotoImg').src=u;document.querySelector('#film1 img').src=u}
+if(!q.has('admin'))$('btnPanel').style.display='none';
+$('btnPanel').onclick=()=>panel.style.display=panel.style.display==='block'?'none':'block';
+$('btnClose').onclick=()=>panel.style.display='none';
+$('btnReplay').onclick=()=>{panel.style.display='none';scroll=0;sceneIdx=0;p=0;state='sealed';
+ seal.style.cssText='';flap.style.transform='';$('envTicket').getAnimations().forEach(a=>a.cancel());flap.style.zIndex='7';flap.style.opacity='1';
+ sealHint.textContent='轻点火漆，拆开这封信';sealHint.style.top='1010px';sealHint.style.opacity='1';render()};
+$('inText').oninput=e=>$('cardText').textContent=e.target.value;
+$('inFoot').oninput=e=>{const v=e.target.value,m=v.match(/^(.*?)([\d.]+)\s*$/);
+ $('cardFoot').innerHTML=m?m[1]+'<span class="date">'+m[2]+'</span>':v};
+$('inLetter').oninput=e=>$('letterText').textContent=e.target.value;
+$('inSign').oninput=e=>$('letterSign').textContent='—— '+e.target.value;
+$('inPhoto').onchange=e=>{const f=e.target.files[0];if(f){const u=URL.createObjectURL(f);
+ $('photo').src=u;document.querySelector('#film1 img').src=u;$('finalPhotoImg').src=u}};
+
+/* 保存高清图：当前场景按层重绘 1080x1920 */
+function loadImg(src){if(typeof src==='string'&&src.startsWith('asset:'))src=window.__A[src.slice(6)];return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+function drawCover(x,img,dx,dy,dw,dh){const sc=Math.max(dw/img.width,dh/img.height),
+ w=img.width*sc,h=img.height*sc;x.save();x.beginPath();x.rect(dx,dy,dw,dh);x.clip();
+ x.drawImage(img,dx+(dw-w)/2,dy+(dh-h)*.28,w,h);x.restore()}
+function drawHand(x,text,dx,dy,size,lh,rot,color='#37302a'){x.save();x.translate(dx,dy);x.rotate(rot*Math.PI/180);
+ x.fillStyle=color;x.font=size+'px LongCang';text.split('\n').forEach((ln,i)=>x.fillText(ln,0,i*lh+size*.92));x.restore()}
+function drawTicketText(x,dx,dy,w,names){const to=(names&&names.to)||'小鱼',from=(names&&names.from)||'东';
+ const u=w/900;x.fillStyle='#7a3b34';x.font=(31*u/0.524)+'px LongCang';
+ x.font=Math.round(59*u)+'px LongCang';x.fillText('目的地',dx+w*.11,dy+380*u*.24);
+ x.fillStyle='#4a2c28';x.font=Math.round(134*u)+'px LongCang';x.fillText(to,dx+w*.11,dy+380*u*.58);
+ x.fillStyle='#7a3b34';x.font=Math.round(55*u)+'px LongCang';
+ x.fillText(from+'赠 · 12月25日',dx+w*.11,dy+380*u*.88);
+ x.save();x.translate(dx+w*.93,dy+380*u*.58);x.fillStyle='#702632';x.font=Math.round(48*u)+'px LongCang';x.textAlign='right';x.fillText('圣诞专列',w*.04,380*u*.24);x.restore()}
+$('btnSaveTicket').onclick=async()=>{await document.fonts.ready;
+ const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+ const [bg,tk]=await Promise.all([loadImg('asset:a20'),loadImg('asset:a21')]);
+ x.drawImage(bg,0,0,1080,1920);
+ x.save();x.translate(540,900);x.rotate(-4*Math.PI/180);x.shadowColor='rgba(10,6,14,.55)';
+ x.shadowBlur=44;x.shadowOffsetY=24;x.drawImage(tk,-460,-194,920,388);x.shadowColor='transparent';
+ drawTicketText(x,-460,-194,920,window.__names);x.restore();
+ drawHand(x,'圣诞夜最后一班列车，只停你这一站。',196,1330,52,64,-1,'#f3e7cf');
+ const a=document.createElement('a');a.download='christmas-ticket-1080x1920.png';
+ a.href=c.toDataURL('image/png');a.click()};
+$('btnSave').onclick=async()=>{
+ await document.fonts.ready;
+ const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+ const idx=Math.round(scroll);
+ if(idx===0){
+  const [bg,photo,card,st]=await Promise.all([loadImg('asset:a22'),
+   loadImg($('photo').src),loadImg('asset:a23'),loadImg('asset:a24')]);
+  x.drawImage(bg,0,0,1080,1920);
+  x.save();x.beginPath();[[105,345],[945,260],[1000,865],[145,935]].forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));
+  x.closePath();x.clip();drawCover(x,photo,105,260,895,675);x.restore();
+  x.drawImage(card,0,195,1080,1505);x.drawImage(st,0,195,1080,1505);
+  drawHand(x,$('cardText').textContent,246,1123,52,92.6,-1.1);
+  drawHand(x,$('cardFoot').textContent,250,1527,38,44,-1.1,'#4a4038');
+ }else{
+  const plates=['','scene-film.jpg','scene-journal.jpg','scene-translucent.jpg','scene-letter.jpg'];
+  x.drawImage(await loadImg(document.querySelectorAll('.plate')[idx-1].src),0,0,1080,1920);
+  if(idx===1){const imgs=await Promise.all([...document.querySelectorAll('.film-slot img')].map(i=>loadImg(i.src)));
+   imgs.forEach((im,i)=>drawCover(x,im,252,[288,620,952][i],540,292));
+   drawHand(x,$('filmText').textContent,190,1345,46,78,-.8)}
+  if(idx===2){drawCover(x,await loadImg(document.querySelector('#journalSlot img').src),208,368,612,508);
+   drawHand(x,$('journalText').textContent,185,1065,48,98,.3)}
+  if(idx===3){drawCover(x,await loadImg(document.querySelector('#transSlot img').src),202,448,672,512);
+   drawHand(x,$('transText').textContent,215,1130,50,97,-.6,'#43382e')}
+  if(idx===4){const [fp,tk]=await Promise.all([loadImg($('finalPhotoImg').src),loadImg('asset:a25')]);
+   x.save();x.translate(224,382);x.rotate(-6*Math.PI/180);x.shadowColor='rgba(10,6,14,.5)';x.shadowBlur=38;x.shadowOffsetY=18;
+   x.fillStyle='#f6efe2';x.fillRect(-132,-150,264,300);x.shadowColor='transparent';
+   drawCover(x,fp,-118,-136,236,212);drawHand(x,'我们的冬天',-62,92,32,38,0,'#7a3b34');x.restore();
+   drawHand(x,$('letterText').textContent,228,560,52,101.4,1.2);
+   x.save();x.translate(540,1623);x.rotate(-3*Math.PI/180);x.shadowColor='rgba(20,8,10,.45)';x.shadowBlur=26;x.shadowOffsetY=14;
+   x.drawImage(tk,-344,-145,688,290);x.shadowColor='transparent';
+   drawTicketText(x,-344,-145,688,window.__names);x.restore();
+   x.save();x.translate(850,1330);x.rotate(1.2*Math.PI/180);x.fillStyle='#37302a';
+   x.font='50px LongCang';x.textAlign='right';x.fillText($('letterSign').textContent,0,46);x.restore()}
+ }
+ const a=document.createElement('a');a.download=['christmas-postcard','christmas-film','christmas-journal','christmas-letter-paper','christmas-love-letter'][idx]+'-1080x1920.png';
+ a.href=c.toDataURL('image/png');a.click()};
+
+/* 截图/演示参数 */
+if(q.has('scene')){scroll=clamp(+q.get('scene'),0,4);sceneIdx=Math.round(scroll);
+ state=scroll===0?'settled':'scroll';p=1;seal.style.opacity='0';flap.style.opacity='0';
+ pocket.style.opacity='0';sealHint.style.opacity='0';envTitle.style.opacity='0'}
+if(q.get('state')==='peek'){state='peek';p=PEEK;seal.style.opacity='0';
+ flap.style.transform='rotateX(-178deg)';flap.style.zIndex='3';
+ sealHint.textContent='向上慢慢抽出明信片';sealHint.style.top='300px'}
+if(q.get('state')==='open'){state='opening';seal.style.opacity='0';flap.style.transform='rotateX(-120deg)'}
+render();
+window.__memory={get state(){return state},get p(){return p},get scroll(){return scroll},openEnvelope};
+</script><script src="a1.js"></script><script src="a2.js"></script><script src="a3.js"></script><script src="a4.js"></script><script src="a5.js"></script><script src="a6.js"></script><script src="a7.js"></script>
+<script>
+window.__A=window.__A||{};
+document.querySelectorAll('img[data-asset]').forEach(i=>{i.src=window.__A[i.dataset.asset]||i.src});
+if(window.__F){try{const ff=new FontFace('LongCang',"url(data:font/woff2;base64,"+window.__F+") format('woff2')");ff.load().then(f=>document.fonts.add(f))}catch(e){}}
+</script>
+</body></html>
