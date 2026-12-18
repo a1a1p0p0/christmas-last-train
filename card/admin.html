@@ -89,7 +89,7 @@ function params(photoParam){
 function preview(){
   const urls=slotUrls(x=>x.url),pp={};
   if(urls)urls.forEach((u,i)=>pp['p'+i]=u);
-  $('preview').src='product.html?'+params(pp).toString();
+  const pv=params(pp);pv.set('v','20261218b');$('preview').src='product.html?'+pv.toString();
 }
 function renderPhotoList(){
   const box=$('photoList');box.innerHTML='';
@@ -186,7 +186,8 @@ async function uploadBeacon(blob){
   return verifyImage(url);
 }
 async function shorten(url){
-  for(const api of ['https://da.gd/s?url=','https://clck.ru/--?url=']){
+  /* da.gd 新短链有防钓鱼中间页，已弃用；clck.ru 实测 302 直达无中间页 */
+  for(const api of ['https://clck.ru/--?url=']){
     try{const r=await withTimeout(fetch(api+encodeURIComponent(url)),8000);
       const t=(await r.text()).trim();
       if(r.ok&&/^https:\/\/\S+$/.test(t))return t;}catch(e){}
@@ -212,7 +213,7 @@ $('gen').onclick=async()=>{
       pp={ph:urls.map(u=>{const m=u.match(/^https:\/\/(clt-[a-z0-9]+)\.deed\.page\/photo\.jpg$/);
         return m?m[1]:'!'+u}).join('~')};
     }
-    finalLink=new URL('product.html?'+params(pp).toString(),location.href).href;
+    const fp=params(pp);fp.set('v','20261218b');finalLink=new URL('product.html?'+fp.toString(),location.href).href;
     $('result').style.display='block';
     $('shortLine').innerHTML='专属链接：<a href="'+finalLink+'" target="_blank" rel="noopener">'+finalLink+'</a>';
     $('longLine').textContent='完整链接 '+finalLink.length+' 字符，正在缩短…';
@@ -221,7 +222,7 @@ $('gen').onclick=async()=>{
     if(shortLink){
       $('shortLine').innerHTML='专属短链接：<a href="'+shortLink+'" target="_blank" rel="noopener">'+shortLink+'</a>';
       $('longLine').textContent='完整链接（'+finalLink.length+' 字符）：'+finalLink;
-    }else $('longLine').textContent='短链服务没通，用上面的完整链接（'+finalLink.length+' 字符）一样能打开。';
+    }else $('longLine').textContent='短链服务没通，用上面的完整链接（'+finalLink.length+' 字符）一样直达打开，无中间页。';
   }finally{$('gen').disabled=false}
 };
 $('copyBtn').onclick=async()=>{
