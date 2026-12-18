@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="maker-version" content="2026.12.18-2">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>制作圣诞车票 · 自助生成链接</title>
 <style>
 :root{--ink:#2b2438;--muted:#7a6f83;--pink:#c96f8e;--cream:#fff7ee;--card:#ffffffd9;--line:#ecd9cf}
@@ -44,7 +47,7 @@ details a{color:var(--pink)}
 <body>
 <div class="wrap">
 <h1>圣诞夜最后一班列车</h1>
-<p class="sub">填名字、文案，选一张照片，一键生成专属链接，直接发给她。不用注册，不用再发给 Sunny。</p>
+<p class="sub">填名字、文案，选一张照片，一键生成专属链接，直接发给她。不用注册，不用再发给 Sunny。<span style="opacity:.65">（制作页 v2026.12.18-2）</span></p>
 <div class="card">
   <div class="row">
     <div><label for="to">收礼人</label><input id="to" type="text" maxlength="12" placeholder="她的名字"></div>
@@ -62,10 +65,11 @@ details a{color:var(--pink)}
   <button class="ghost" id="downloadFile" type="button">下载专属文件（带照片，不用上传）</button>
   <p id="status" role="status"></p>
   <div id="result">
-    <div class="short" id="shortText">正在缩短链接…</div>
-    <button class="primary" id="copy" type="button" style="margin-top:10px">复制短链接</button>
+    <div id="shortStatus" style="font-size:13px;color:#7a6f83;text-align:center">正在缩短链接…分享卡片先生成中</div>
+    <div class="short" id="shortText"></div>
+    <img id="cardPreview" alt="分享卡片预览（带二维码）">
+    <button class="primary" id="copy" type="button" style="margin-top:10px">复制链接</button>
     <button class="ghost" id="share" type="button">分享给她</button>
-    <img id="cardPreview" alt="分享卡片预览">
     <button class="ghost" id="downloadCard" type="button">下载分享卡片（带二维码）</button>
     <button class="ghost" id="open" type="button">打开预览</button>
     <div class="longlink" id="linkText"></div>
@@ -99,6 +103,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 'use strict';
+// 防缓存：发现线上是更新版本时自动带版本号重载一次
+(function(){try{
+  var cur=(document.querySelector('meta[name="maker-version"]')||{}).content||'';
+  fetch(location.pathname+'?vcheck='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+    var m=t.match(/name="maker-version" content="([^"]+)"/);
+    if(m&&m[1]&&m[1]!==cur&&location.search.indexOf('v='+m[1])<0){
+      location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));
+    }
+  }).catch(function(){});
+}catch(e){}})();
 const $=id=>document.getElementById(id);
 const REPO='a1a1p0p0/christmas-last-train';
 let photoBlob=null, generatedLink='', shortLink='', cardBlob=null, lastForm={to:'',from:'',msg:''};
@@ -219,7 +233,7 @@ function makeLink(to,from,msg,photo){
   generatedLink=base+'index.html?'+params.toString();
   shortLink='';cardBlob=null;lastForm={to,from,msg};
   $('linkText').textContent='完整链接：'+generatedLink;
-  $('shortText').textContent='正在缩短链接…';
+  $('shortText').textContent='';$('shortStatus').textContent='正在缩短链接…分享卡片先生成中';$('copy').textContent='复制链接';
   $('cardPreview').style.display='none';
   $('result').style.display='block';
   $('fallback').style.display='none';
@@ -232,7 +246,7 @@ async function shorten(url){
   ];
   for(const api of routes){
     try{
-      const r=await withTimeout(fetch(api),12000);
+      const r=await withTimeout(fetch(api),8000);
       const t=(await r.text()).trim();
       if(r.ok&&/^https:\/\/\S+$/.test(t))return t;
     }catch(e){/* next */}
@@ -241,12 +255,23 @@ async function shorten(url){
 }
 async function shortenAndCard(){
   const mine=generatedLink;
+  // 卡片不等短链：先用完整链接立刻出卡，短链成功再重绘成短链二维码
+  try{await drawCard(mine);}catch(e){setStatus('分享卡片生成失败，可先复制链接发送。');}
+  if(mine!==generatedLink)return;
+  $('shortStatus').textContent='分享卡片已生成（二维码指向完整链接）。正在缩短链接…';
   const short=await shorten(mine);
   if(mine!==generatedLink)return;
   shortLink=short;
-  $('shortText').textContent=short||mine;
-  if(!short)setStatus('短链服务没通，先用完整链接复制发送；分享卡片照样能用。');
-  try{await drawCard(short||mine);}catch(e){}
+  if(short){
+    $('shortText').textContent=short;
+    $('shortStatus').textContent='短链已生成，复制这一行发给她；卡片二维码也已换成短链。';
+    $('copy').textContent='复制短链接';
+    try{await drawCard(short);}catch(e){}
+  }else{
+    $('shortText').textContent='';
+    $('shortStatus').textContent='短链服务没通（网络挡了），用下面完整链接复制发送，或直接发分享卡片图片扫码。';
+    $('copy').textContent='复制完整链接';
+  }
 }
 function drawQR(g,text,x,y,size){
   const qr=qrcode(0,'M');qr.addData(text);qr.make();
