@@ -296,17 +296,11 @@ function drawShareCard(link,to){
  img.onload=()=>{
   x.drawImage(img,0,0,1080,1920);
   const qr=qrcode(0,'M');qr.addData(link);qr.make();
-  const n=qr.getModuleCount(),box=330,cell=box/n,qx=56,qy=1010;
+  const n=qr.getModuleCount(),box=330,cell=box/n,qx=(1080-box)/2,qy=760;
   x.fillStyle='#fff8ec';x.beginPath();x.roundRect(qx-26,qy-26,box+52,box+52,36);x.fill();
   x.fillStyle='#123524';
   for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(qr.isDark(r,cc))
    x.fillRect(qx+cc*cell,qy+r*cell,Math.ceil(cell),Math.ceil(cell));
-  const label='给 '+to+' · 扫码打开';
-  x.font='bold 44px sans-serif';
-  const tw=x.measureText(label).width,pw=tw+64,px=30,py=905;
-  x.fillStyle='#fff8ec';x.beginPath();x.roundRect(px,py,pw,74,37);x.fill();
-  x.fillStyle='#a31621';x.textAlign='left';x.textBaseline='middle';
-  x.fillText(label,px+32,py+40);
  };
  img.src=SANTA_BG;
 }
