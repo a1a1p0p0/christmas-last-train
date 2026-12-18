@@ -1519,7 +1519,7 @@ lastFrame=performance.now();requestAnimationFrame(tick);
  document.getElementById('cineTo').textContent=to;
  document.getElementById('cineFoot').textContent=from+'赠 · 12月25日';
  function memorySrc(){var p=new URLSearchParams({to:to,from:from});
-  ['msg','c1','c2','c3','c4','foot','photo'].forEach(function(k){if(q.get(k))p.set(k,q.get(k))});
+  ['msg','c1','c2','c3','c4','foot','photo','ph','p0','p1','p2','p3','p4','p5','p6'].forEach(function(k){if(q.get(k))p.set(k,q.get(k))});
   return 'memory.html?'+p.toString()}
  function preload(){if(preloaded)return;preloaded=true;frame.src=memorySrc()}
  addEventListener('pointerdown',preload,{once:true});
@@ -1531,12 +1531,12 @@ lastFrame=performance.now();requestAnimationFrame(tick);
   var vw=innerWidth,vh=innerHeight,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var src=document.getElementById('treeTicket').getBoundingClientRect();
   var s=Math.min(vw/1080,vh/1920),ox=(vw-1080*s)/2,oy=(vh-1920*s)/2;
-  var labelW=472*s,labelCx=ox+310*s,labelCy=oy+1385*s;      /* 信封标签位（与 memory #envTicket 对齐） */
+  var labelW=400*s,labelCx=ox+256*s,labelCy=oy+1332*s;      /* 信封标签位（与 memory #envTicket 对齐） */
   tk.style.width=labelW+'px';tk.style.marginLeft=(-labelW/2)+'px';tk.style.marginTop=(-labelW*380/900/2)+'px';
-  tk.querySelector('.tk-dest').style.fontSize=(31*s)+'px';
-  tk.querySelector('.tk-name').style.fontSize=(70*s)+'px';tk.querySelector('.tk-name').style.top='27%';
-  tk.querySelector('.tk-foot').style.fontSize=(29*s)+'px';
-  tk.querySelector('.tk-stub').style.fontSize=(27*s)+'px';
+  tk.querySelector('.tk-dest').style.fontSize=(25*s)+'px';
+  tk.querySelector('.tk-name').style.fontSize=(59*s)+'px';tk.querySelector('.tk-name').style.top='27%';
+  tk.querySelector('.tk-foot').style.fontSize=(23*s)+'px';
+  tk.querySelector('.tk-stub').style.fontSize=(21*s)+'px';
   cine.classList.add('on');
   var startScale=Math.max(.2,src.width/labelW),cover=Math.max(vw,vh)/labelW*1.25;
   var T=function(x,y,sc,rot){return 'translate('+x+'px,'+y+'px) rotate('+rot+'deg) scale('+sc+')'};

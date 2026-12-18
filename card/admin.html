@@ -15,6 +15,11 @@ button.ghost{background:#2a2118}button:disabled{opacity:.55}
 #result{display:none;margin-top:16px;padding:14px;border:1px solid #c9a45c;border-radius:14px;background:#141d38;word-break:break-all;line-height:1.7;font-size:14px}
 #result a{color:#ffd98a}#status{color:#e8cfa8;font-size:13px;line-height:1.7;min-height:22px;margin-top:10px}
 .note{color:#9d8f7a;font-size:12px;line-height:1.7}
+#photoList{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.ph{display:flex;gap:10px;align-items:center;background:#141d38;border:1px solid #77603c;border-radius:12px;padding:8px}
+.ph img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}
+.ph select{flex:1;min-width:0;padding:9px;border-radius:8px;border:1px solid #77603c;background:#0f1730;color:#fff6e0;font-size:15px;font-family:inherit}
+.ph button{width:auto;margin:0;padding:8px 11px;font-size:15px;letter-spacing:0;flex:none}
 </style></head><body>
 <h1>圣诞贺卡 · 自定义后台</h1>
 <p class="sub">填好名字、照片和文案，下面实时预览完整贺卡；满意后生成收礼人专属链接发给对方。后台链接不要转发。</p>
@@ -22,9 +27,10 @@ button.ghost{background:#2a2118}button:disabled{opacity:.55}
 <div><label>收礼人</label><input id="to" value="小鱼" maxlength="12"></div>
 <div><label>赠送人（署名）</label><input id="from" value="东" maxlength="12"></div>
 </div>
-<label>照片（明信片 + 最终情书）</label>
-<input id="photoFile" type="file" accept="image/*">
-<p class="note">生成链接时照片会上传到公开图床（deed 优先），拿到链接的人能看到照片。只预览不生成则不上传。</p>
+<label>照片（最多 9 张，每张可指定场景）</label>
+<input id="photoFile" type="file" accept="image/*" multiple>
+<div id="photoList"></div>
+<p class="note">共 7 个照片位：明信片、胶卷×3、情侣手账、半透明信纸、最终情书。按添加顺序自动分配，可改场景、上下调序、删除；不足 7 张时自动轮换补齐各场景，超过 7 张的先设为「未分配」，改场景即可启用。生成链接时已分配照片会逐张上传到公开图床（deed 优先），拿到链接的人能看到照片。只预览不生成则不上传。</p>
 <label>明信片文案</label>
 <textarea id="c1" rows="3">有些照片很普通，
 但因为里面有你，
@@ -62,16 +68,52 @@ button.ghost{background:#2a2118}button:disabled{opacity:.55}
 <button id="rePreview" class="ghost">按当前内容重新预览</button>
 <script>
 const $=id=>document.getElementById(id);
-let photoBlob=null,photoURL='',finalLink='',shortLink='';
-function params(photo){
+let finalLink='',shortLink='';
+const SLOT_NAMES=['明信片','胶卷①','胶卷②','胶卷③','情侣手账','半透明信纸','最终情书'];
+let photos=[],photoSeq=0; /* {id,blob,url,slot:-1未分配,hosted} */
+function slotUrls(get){ /* 7 槽位 URL，不足轮换补齐；无照片返回 null */
+  const assigned=photos.filter(x=>x.slot>=0).sort((a,b)=>a.slot-b.slot);
+  if(!assigned.length)return null;
+  const bySlot=Array(7).fill('');
+  assigned.forEach(x=>bySlot[x.slot]=get(x));
+  const pool=assigned.map(get);let k=0;
+  return bySlot.map(u=>u||pool[k++%pool.length]);
+}
+function params(photoParam){
   const p=new URLSearchParams({to:$('to').value.trim()||'小鱼',from:$('from').value.trim()||'东',
     c1:$('c1').value,c2:$('c2').value,c3:$('c3').value,c4:$('c4').value,
     foot:$('foot').value,msg:$('msg').value});
-  if(photo)p.set('photo',photo);
+  if(photoParam)for(const[k,v]of Object.entries(photoParam))p.set(k,v);
   return p;
 }
 function preview(){
-  $('preview').src='product.html?'+params(photoURL).toString();
+  const urls=slotUrls(x=>x.url),pp={};
+  if(urls)urls.forEach((u,i)=>pp['p'+i]=u);
+  $('preview').src='product.html?'+params(pp).toString();
+}
+function renderPhotoList(){
+  const box=$('photoList');box.innerHTML='';
+  photos.forEach((ph,idx)=>{
+    const row=document.createElement('div');row.className='ph';
+    const img=document.createElement('img');img.src=ph.url;img.alt='照片'+(idx+1);
+    const sel=document.createElement('select');
+    sel.innerHTML='<option value="-1">未分配</option>'+SLOT_NAMES.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+    sel.value=String(ph.slot);
+    sel.onchange=()=>{const v=+sel.value;
+      if(v>=0)photos.forEach(o=>{if(o!==ph&&o.slot===v)o.slot=-1});
+      ph.slot=v;renderPhotoList();preview()};
+    const mk=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='ghost';
+      b.textContent=label;b.onclick=fn;return b};
+    row.append(img,sel,
+      mk('↑',()=>{if(idx>0){[photos[idx-1],photos[idx]]=[photos[idx],photos[idx-1]];
+        [photos[idx-1].slot,photos[idx].slot]=[photos[idx].slot,photos[idx-1].slot];
+        renderPhotoList();preview()}}),
+      mk('↓',()=>{if(idx<photos.length-1){[photos[idx+1],photos[idx]]=[photos[idx],photos[idx+1]];
+        [photos[idx+1].slot,photos[idx].slot]=[photos[idx].slot,photos[idx+1].slot];
+        renderPhotoList();preview()}}),
+      mk('✕',()=>{URL.revokeObjectURL(ph.url);photos.splice(idx,1);renderPhotoList();preview()}));
+    box.append(row);
+  });
 }
 let deb=null;
 document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',()=>{
@@ -79,11 +121,22 @@ document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('inp
 }));
 $('rePreview').onclick=preview;
 $('photoFile').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  $('status').textContent='正在本地压缩照片…';
-  try{photoBlob=await compress(f);photoURL=URL.createObjectURL(photoBlob);
-    $('status').textContent='照片已选好，预览已更新。生成链接时会上传。';preview();
-  }catch(err){$('status').textContent='照片读取失败，换一张试试。'}
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  const room=9-photos.length;
+  if(room<=0){$('status').textContent='最多 9 张，先删除一张再添加。';return}
+  const take=files.slice(0,room);
+  $('status').textContent='正在本地压缩 '+take.length+' 张照片…';
+  let added=0;
+  for(const f of take){
+    try{const blob=await compress(f);
+      const used=new Set(photos.map(x=>x.slot));
+      let slot=-1;for(let i=0;i<7;i++)if(!used.has(i)){slot=i;break}
+      photos.push({id:++photoSeq,blob,url:URL.createObjectURL(blob),slot,hosted:''});added++;
+    }catch(err){}
+  }
+  renderPhotoList();preview();
+  $('status').textContent='已添加 '+added+' 张（共 '+photos.length+'/9），预览已更新。生成链接时会逐张上传。'
+    +(files.length>room?' 超出 9 张的部分已忽略。':'');
 };
 async function compress(file){
   const bmp=await createImageBitmap(file);
@@ -142,24 +195,33 @@ async function shorten(url){
 $('gen').onclick=async()=>{
   $('gen').disabled=true;shortLink='';
   try{
-    let hosted='';
-    if(photoBlob){
-      $('status').textContent='正在上传照片…';
-      for(const up of [uploadDeed,uploadFilebin,uploadBeacon]){
-        try{hosted=await up(photoBlob);break}catch(e){}
+    const assigned=photos.filter(x=>x.slot>=0);
+    let pp={};
+    if(assigned.length){
+      for(let i=0;i<assigned.length;i++){
+        const ph=assigned[i];
+        if(ph.hosted)continue;
+        $('status').textContent='正在上传照片 '+(i+1)+'/'+assigned.length+'（'+SLOT_NAMES[ph.slot]+'）…';
+        for(const up of [uploadDeed,uploadFilebin,uploadBeacon]){
+          try{ph.hosted=await up(ph.blob);break}catch(e){}
+        }
+        if(!ph.hosted){$('status').textContent='第 '+(i+1)+' 张照片上传失败：换个网络重试，已上传的不会重复传。';return}
       }
-      if(!hosted){$('status').textContent='照片上传失败：换个网络重试，或先生成无照片链接。';return}
+      /* 紧凑编码：deed 只存 slug，其余 !完整URL，~ 分隔，7 槽位 */
+      const urls=slotUrls(x=>x.hosted);
+      pp={ph:urls.map(u=>{const m=u.match(/^https:\/\/(clt-[a-z0-9]+)\.deed\.page\/photo\.jpg$/);
+        return m?m[1]:'!'+u}).join('~')};
     }
-    finalLink=new URL('product.html?'+params(hosted).toString(),location.href).href;
+    finalLink=new URL('product.html?'+params(pp).toString(),location.href).href;
     $('result').style.display='block';
     $('shortLine').innerHTML='专属链接：<a href="'+finalLink+'" target="_blank" rel="noopener">'+finalLink+'</a>';
-    $('longLine').textContent='正在缩短链接…';
+    $('longLine').textContent='完整链接 '+finalLink.length+' 字符，正在缩短…';
     $('status').textContent='链接已生成，复制发给对方即可。';
     shortLink=await shorten(finalLink);
     if(shortLink){
       $('shortLine').innerHTML='专属短链接：<a href="'+shortLink+'" target="_blank" rel="noopener">'+shortLink+'</a>';
-      $('longLine').textContent='完整链接：'+finalLink;
-    }else $('longLine').textContent='短链服务没通，用上面的完整链接一样能打开。';
+      $('longLine').textContent='完整链接（'+finalLink.length+' 字符）：'+finalLink;
+    }else $('longLine').textContent='短链服务没通，用上面的完整链接（'+finalLink.length+' 字符）一样能打开。';
   }finally{$('gen').disabled=false}
 };
 $('copyBtn').onclick=async()=>{

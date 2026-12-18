@@ -39,7 +39,7 @@ body{background:#0a1428;font-family:'LongCang',serif;overflow:hidden}
  transform-origin:50% 0;will-change:transform;transform-style:preserve-3d}
 #envFlapWrap img{position:absolute;inset:0;width:980px;height:430px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #flapInner{transform:rotateX(180deg)}
-#seal{position:absolute;left:406px;top:1488px;width:268px;height:268px;z-index:8;cursor:pointer;
+#seal{position:absolute;left:406px;top:1516px;width:268px;height:268px;z-index:8;cursor:pointer;
  filter:drop-shadow(0 10px 22px rgba(0,0,0,.55));will-change:transform,opacity}
 #sealHint{position:absolute;left:0;right:0;top:1010px;z-index:8;text-align:center;color:#f3e7cf;
  font-size:44px;letter-spacing:8px;text-shadow:0 2px 18px rgba(0,0,0,.75);pointer-events:none}
@@ -78,8 +78,8 @@ body{background:#0a1428;font-family:'LongCang',serif;overflow:hidden}
 .ticket .tk-name{position:absolute;left:11%;top:30%;color:#4a2c28;letter-spacing:.12em;white-space:nowrap}
 .ticket .tk-foot{position:absolute;left:11%;bottom:11%;color:#7a3b34;letter-spacing:.08em;white-space:nowrap}
 .ticket .tk-stub{position:absolute;right:4%;top:64%;color:#702632;letter-spacing:.14em}
-#envTicket{left:74px;top:1286px;width:472px;z-index:9;transform:rotate(-5deg);will-change:transform,opacity}
-#envTicket .tk-dest{font-size:29px}#envTicket .tk-name{font-size:70px;top:27%}#envTicket .tk-foot{font-size:27px;bottom:8%}#envTicket .tk-stub{font-size:25px}
+#envTicket{left:56px;top:1248px;width:400px;z-index:9;transform:rotate(-5deg);will-change:transform,opacity}
+#envTicket .tk-dest{font-size:25px}#envTicket .tk-name{font-size:59px;top:27%}#envTicket .tk-foot{font-size:23px;bottom:8%}#envTicket .tk-stub{font-size:21px}
 #finalTicket{left:196px;top:1478px;width:688px;z-index:6;transform:rotate(-3deg)}
 #finalTicket .tk-dest{font-size:40px}#finalTicket .tk-name{font-size:104px;top:27%}#finalTicket .tk-foot{font-size:38px;bottom:8%}#finalTicket .tk-stub{font-size:36px}
 #finalPhoto{position:absolute;left:92px;top:232px;width:264px;z-index:5;background:#f6efe2;padding:14px 14px 52px;
@@ -167,7 +167,7 @@ body{background:#0a1428;font-family:'LongCang',serif;overflow:hidden}
  <label>落款</label><input id="inFoot">
  <label>情书</label><textarea id="inLetter" rows="4"></textarea>
  <label>署名</label><input id="inSign">
- <label>替换照片（横竖自动适配）</label><input id="inPhoto" type="file" accept="image/*">
+ <label>替换照片（最多9张，依次配各场景，横竖自动适配）</label><input id="inPhoto" type="file" accept="image/*" multiple>
  <div class="row"><button id="btnClose">完成</button></div>
 </div>
 <script>
@@ -214,7 +214,7 @@ function renderScenes(){
  });
  dots.forEach((el,i)=>el.classList.toggle('on',i===Math.round(scroll)));
  hint.textContent = state==='settled'||state==='scroll'
-   ? (scroll<3.6?'继续向下拉，还有回忆':'这是最后一页了 ♡') : '';
+   ? (scroll<3.6?'继续向上滑，还有回忆':'这是最后一页了 ♡') : '';
  hint.style.opacity=(state==='settled'||state==='scroll')&&!CLEAN?'1':'0';
  bar.style.display=(state==='settled'||state==='scroll')&&!CLEAN?'flex':'none';
 }
@@ -275,15 +275,18 @@ stage.addEventListener('pointermove',e=>{
   vel=dp/dt*16;tilt=clamp(dx*.06+vel*-22,-3,3);
  }else if(state==='settled'||state==='scroll'){
   state='scroll';
-  const ds=dy/1500;scroll=clamp(scroll+ds,0,4);   /* 向下拉 = 下一张 */
+  const ds=-dy/1500;scroll=clamp(scroll+ds,0,4);   /* 手指向上滑 = 下一张，向下滑 = 上一张 */
   scrollVel=ds/dt*16;
  }
- snowPulse(.5); /* 拖动抽卡/下拉期间持续增强，松手后回落 */
+ snowPulse(.5); /* 拖动抽卡/上滑期间持续增强，松手后回落 */
  lastY=e.clientY;lastX=e.clientX;lastT=now;render()});
 const release=()=>{if(!dragging)return;dragging=false;
  if(state==='pulling')settleCard(p>.45||vel>.012?1:PEEK);
  else if(state==='scroll'){const t=clamp(Math.round(scroll+scrollVel*6),0,4);settleScroll(t)}};
 stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
+stage.addEventListener('wheel',e=>{if(state!=='settled'&&state!=='scroll')return;
+ e.preventDefault();state='scroll';scroll=clamp(scroll+e.deltaY/1400,0,4);snowPulse(.5);render();
+ clearTimeout(stage._wt);stage._wt=setTimeout(()=>settleScroll(clamp(Math.round(scroll),0,4)),160)},{passive:false});
 
 
 /* ================= 三景深飘雪 =================
@@ -386,7 +389,6 @@ if(q.get('c2'))$('filmText').textContent=q.get('c2');
 if(q.get('c3'))$('journalText').textContent=q.get('c3');
 if(q.get('c4'))$('transText').textContent=q.get('c4');
 if(q.get('foot')){const v=q.get('foot'),m=v.match(/^(.*?)([\d.]+)\s*$/);$('cardFoot').innerHTML=m?m[1]+'<span class="date">'+m[2]+'</span>':v}
-if(q.get('photo')&&/^(https:|blob:)/.test(q.get('photo'))){const u=q.get('photo');$('photo').src=u;$('finalPhotoImg').src=u;document.querySelector('#film1 img').src=u}
 if(!q.has('admin'))$('btnPanel').style.display='none';
 $('btnPanel').onclick=()=>panel.style.display=panel.style.display==='block'?'none':'block';
 $('btnClose').onclick=()=>panel.style.display='none';
@@ -398,8 +400,21 @@ $('inFoot').oninput=e=>{const v=e.target.value,m=v.match(/^(.*?)([\d.]+)\s*$/);
  $('cardFoot').innerHTML=m?m[1]+'<span class="date">'+m[2]+'</span>':v};
 $('inLetter').oninput=e=>$('letterText').textContent=e.target.value;
 $('inSign').oninput=e=>$('letterSign').textContent='—— '+e.target.value;
-$('inPhoto').onchange=e=>{const f=e.target.files[0];if(f){const u=URL.createObjectURL(f);
- $('photo').src=u;document.querySelector('#film1 img').src=u;$('finalPhotoImg').src=u}};
+const SLOT_ELS=()=>[$('photo'),...document.querySelectorAll('.film-slot img'),
+ document.querySelector('#journalSlot img'),document.querySelector('#transSlot img'),$('finalPhotoImg')];
+function applyPhotos(urls){ /* urls 按槽位 0..6，空位跳过保留默认 */
+ const els=SLOT_ELS();urls.forEach((u,i)=>{if(u&&els[i]&&/^(https:|blob:|data:|\.\.\/)/.test(u))els[i].src=u});
+ window.__photos=urls}
+{const urls=[];
+ for(let i=0;i<7;i++)urls.push(q.get('p'+i)||'');
+ if(!urls.some(Boolean)&&q.get('ph')){ /* 紧凑：deed slug 或 !完整URL，以 ~ 分隔 */
+  q.get('ph').split('~').slice(0,7).forEach((e,i)=>{
+   urls[i]=e.startsWith('!')?e.slice(1):('https://'+e+'.deed.page/photo.jpg')})}
+ if(!urls.some(Boolean)&&q.get('photo')){urls[0]=urls[1]=urls[6]=q.get('photo')}
+ if(urls.some(Boolean))applyPhotos(urls)}
+$('inPhoto').onchange=e=>{const fs=[...e.target.files].slice(0,9);if(!fs.length)return;
+ const us=fs.map(f=>URL.createObjectURL(f));
+ applyPhotos(Array.from({length:7},(_,i)=>us[i%us.length]))};
 
 /* 保存高清图：当前场景按层重绘 1080x1920 */
 function loadImg(src){if(typeof src==='string'&&src.startsWith('asset:'))src=window.__A[src.slice(6)];return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
@@ -475,7 +490,7 @@ window.__memory={get state(){return state},get p(){return p},get scroll(){return
 </script><script src="a1.js"></script><script src="a2.js"></script><script src="a3.js"></script><script src="a4.js"></script><script src="a5.js"></script><script src="a6.js"></script><script src="a7.js"></script>
 <script>
 window.__A=window.__A||{};
-document.querySelectorAll('img[data-asset]').forEach(i=>{i.src=window.__A[i.dataset.asset]||i.src});
+document.querySelectorAll('img[data-asset]').forEach(i=>{if(i.src.startsWith('data:image/gif'))i.src=window.__A[i.dataset.asset]||i.src}); /* 已被多图参数替换的照片槽不覆盖 */
 if(window.__F){try{const ff=new FontFace('LongCang',"url(data:font/woff2;base64,"+window.__F+") format('woff2')");ff.load().then(f=>document.fonts.add(f))}catch(e){}}
 </script>
 </body></html>
