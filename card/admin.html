@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圣诞贺卡 · 自定义后台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1428;color:#f3e7cf;font-family:serif;padding:18px 16px 40px}
+h1{font-size:22px;margin:4px 0 2px;letter-spacing:2px}.sub{color:#c9b8a3;font-size:13px;margin:0 0 14px;line-height:1.6}
+label{display:block;margin:14px 0 6px;font-size:14px;letter-spacing:1px}
+input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #77603c;background:#141d38;color:#fff6e0;font-size:16px;font-family:inherit}
+textarea{line-height:1.6;resize:vertical}.names{display:flex;gap:12px}.names>div{flex:1}
+button{width:100%;margin-top:16px;padding:14px;border-radius:999px;border:1px solid #c9a45c;background:#702632;color:#fff6e0;font-size:17px;font-family:inherit;letter-spacing:2px}
+button.ghost{background:#2a2118}button:disabled{opacity:.55}
+#previewWrap{margin-top:18px;border:1px solid #77603c;border-radius:16px;overflow:hidden;background:#000}
+#preview{width:100%;height:72vh;border:0;display:block}
+#result{display:none;margin-top:16px;padding:14px;border:1px solid #c9a45c;border-radius:14px;background:#141d38;word-break:break-all;line-height:1.7;font-size:14px}
+#result a{color:#ffd98a}#status{color:#e8cfa8;font-size:13px;line-height:1.7;min-height:22px;margin-top:10px}
+.note{color:#9d8f7a;font-size:12px;line-height:1.7}
+</style></head><body>
+<h1>圣诞贺卡 · 自定义后台</h1>
+<p class="sub">填好名字、照片和文案，下面实时预览完整贺卡；满意后生成收礼人专属链接发给对方。后台链接不要转发。</p>
+<div class="names">
+<div><label>收礼人</label><input id="to" value="小鱼" maxlength="12"></div>
+<div><label>赠送人（署名）</label><input id="from" value="东" maxlength="12"></div>
+</div>
+<label>照片（明信片 + 最终情书）</label>
+<input id="photoFile" type="file" accept="image/*">
+<p class="note">生成链接时照片会上传到公开图床（deed 优先），拿到链接的人能看到照片。只预览不生成则不上传。</p>
+<label>明信片文案</label>
+<textarea id="c1" rows="3">有些照片很普通，
+但因为里面有你，
+我一直舍不得删。♡</textarea>
+<label>明信片落款</label>
+<input id="foot" value="圣诞快乐 · 2026.12.25">
+<label>胶卷回忆文案</label>
+<textarea id="c2" rows="2">一格一格的冬天，
+都是和你一起过的。</textarea>
+<label>情侣手账文案</label>
+<textarea id="c3" rows="3">后来发现，
+那些很喜欢的日子，
+好像都有你的影子。</textarea>
+<label>半透明信纸文案</label>
+<textarea id="c4" rows="3">想把那些没来得及
+说出口的话，
+都留在这个冬天。</textarea>
+<label>最终情书（表白只在这里出现）</label>
+<textarea id="msg" rows="5">圣诞夜最后一班列车，
+只停你这一站。
+
+圣诞快乐，亲爱的小鱼。
+我喜欢你。</textarea>
+<button id="gen">生成收礼人专属链接</button>
+<div id="status"></div>
+<div id="result">
+<div id="shortLine"></div>
+<div id="longLine" class="note"></div>
+<button id="copyBtn" class="ghost">复制链接</button>
+<button id="shareBtn" class="ghost">分享给她</button>
+<button id="openBtn" class="ghost">打开收礼人版检查</button>
+</div>
+<label>实时预览（完整流程：擦雾→检票→到站签收→拆信→情书）</label>
+<div id="previewWrap"><iframe id="preview" title="贺卡预览" allow="autoplay"></iframe></div>
+<button id="rePreview" class="ghost">按当前内容重新预览</button>
+<script>
+const $=id=>document.getElementById(id);
+let photoBlob=null,photoURL='',finalLink='',shortLink='';
+function params(photo){
+  const p=new URLSearchParams({to:$('to').value.trim()||'小鱼',from:$('from').value.trim()||'东',
+    c1:$('c1').value,c2:$('c2').value,c3:$('c3').value,c4:$('c4').value,
+    foot:$('foot').value,msg:$('msg').value});
+  if(photo)p.set('photo',photo);
+  return p;
+}
+function preview(){
+  $('preview').src='product.html?'+params(photoURL).toString();
+}
+let deb=null;
+document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',()=>{
+  clearTimeout(deb);deb=setTimeout(preview,900);
+}));
+$('rePreview').onclick=preview;
+$('photoFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  $('status').textContent='正在本地压缩照片…';
+  try{photoBlob=await compress(f);photoURL=URL.createObjectURL(photoBlob);
+    $('status').textContent='照片已选好，预览已更新。生成链接时会上传。';preview();
+  }catch(err){$('status').textContent='照片读取失败，换一张试试。'}
+};
+async function compress(file){
+  const bmp=await createImageBitmap(file);
+  const encode=(maxEdge,q)=>new Promise((res,rej)=>{
+    const r=Math.min(1,maxEdge/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(bmp.width*r));c.height=Math.max(1,Math.round(bmp.height*r));
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    c.toBlob(b=>b?res(b):rej(new Error('encode')),'image/jpeg',q);
+  });
+  let blob=await encode(900,.82);
+  if(blob.size>700*1024)blob=await encode(720,.72);
+  if(blob.size>700*1024)blob=await encode(600,.65);
+  return blob;
+}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+function rand(n){const ch='abcdefghijklmnopqrstuvwxyz0123456789';let s='';
+  const buf=new Uint8Array(n);crypto.getRandomValues(buf);
+  for(const b of buf)s+=ch[b%ch.length];return s}
+function verifyImage(url){return withTimeout(new Promise((res,rej)=>{
+  const img=new Image();img.onload=()=>res(url);img.onerror=()=>rej(new Error('verify'));
+  img.src=url+(url.includes('?')?'&':'?')+'v='+Date.now();}),20000)}
+async function uploadDeed(blob){
+  const slug='clt-'+rand(10),fd=new FormData();fd.append('photo.jpg',blob,'photo.jpg');
+  const r=await withTimeout(fetch('https://deed.page/v1/sites?slug='+slug+'&ref=clt-maker',{method:'POST',body:fd}),40000);
+  const text=await r.text();let j=null;try{j=JSON.parse(text)}catch(e){}
+  if(!r.ok)throw new Error('deed '+r.status);
+  let base=(j&&(j.url||j.siteUrl||(j.site&&j.site.url)))||('https://'+slug+'.deed.page');
+  return verifyImage(String(base).replace(/\/+$/,'')+'/photo.jpg');
+}
+async function uploadFilebin(blob){
+  const url='https://filebin.net/clt-'+rand(12)+'/photo.jpg';
+  const r=await withTimeout(fetch(url,{method:'PUT',body:blob}),40000);
+  if(!r.ok)throw new Error('filebin '+r.status);
+  $('status').textContent='照片已上传（约一周有效，请尽快发送）。';
+  return verifyImage(url);
+}
+async function uploadBeacon(blob){
+  const fd=new FormData();fd.append('file',blob,'photo.jpg');
+  const r=await withTimeout(fetch('https://beacon.host/v1/publish',{method:'POST',body:fd}),40000);
+  const text=await r.text();let j=null;try{j=JSON.parse(text)}catch(e){}
+  if(!r.ok||!j)throw new Error('beacon '+r.status);
+  let url=j.fileUrl||(Array.isArray(j.fileUrls)&&j.fileUrls[0])||'';
+  if(!url&&j.url)url=String(j.url).replace(/\/+$/,'')+'/photo.jpg';
+  if(!url)throw new Error('beacon no-url');
+  $('status').textContent='照片已上传（约24小时有效，请马上发送）。';
+  return verifyImage(url);
+}
+async function shorten(url){
+  for(const api of ['https://da.gd/s?url=','https://clck.ru/--?url=']){
+    try{const r=await withTimeout(fetch(api+encodeURIComponent(url)),8000);
+      const t=(await r.text()).trim();
+      if(r.ok&&/^https:\/\/\S+$/.test(t))return t;}catch(e){}
+  }return '';
+}
+$('gen').onclick=async()=>{
+  $('gen').disabled=true;shortLink='';
+  try{
+    let hosted='';
+    if(photoBlob){
+      $('status').textContent='正在上传照片…';
+      for(const up of [uploadDeed,uploadFilebin,uploadBeacon]){
+        try{hosted=await up(photoBlob);break}catch(e){}
+      }
+      if(!hosted){$('status').textContent='照片上传失败：换个网络重试，或先生成无照片链接。';return}
+    }
+    finalLink=new URL('product.html?'+params(hosted).toString(),location.href).href;
+    $('result').style.display='block';
+    $('shortLine').innerHTML='专属链接：<a href="'+finalLink+'" target="_blank" rel="noopener">'+finalLink+'</a>';
+    $('longLine').textContent='正在缩短链接…';
+    $('status').textContent='链接已生成，复制发给对方即可。';
+    shortLink=await shorten(finalLink);
+    if(shortLink){
+      $('shortLine').innerHTML='专属短链接：<a href="'+shortLink+'" target="_blank" rel="noopener">'+shortLink+'</a>';
+      $('longLine').textContent='完整链接：'+finalLink;
+    }else $('longLine').textContent='短链服务没通，用上面的完整链接一样能打开。';
+  }finally{$('gen').disabled=false}
+};
+$('copyBtn').onclick=async()=>{
+  const link=shortLink||finalLink;if(!link)return;
+  try{await navigator.clipboard.writeText(link);$('status').textContent='链接已复制。'}
+  catch(e){$('status').textContent='复制失败，长按链接手动复制。'}
+};
+$('shareBtn').onclick=async()=>{
+  const link=shortLink||finalLink;if(!link)return;
+  if(navigator.share){try{await navigator.share({title:'圣诞夜最后一班列车',text:'有一份礼物，请你签收',url:link})}catch(e){}}
+  else $('copyBtn').click();
+};
+$('openBtn').onclick=()=>{if(finalLink)open(finalLink,'_blank')};
+preview();
+</script></body></html>
