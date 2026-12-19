@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="今晚，星星为你亮起 · A Little Christmas World For You">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NoelGreetings · Merry Christmas">
+<meta property="og:description" content="一个充满节日氛围的互动式圣诞祝福体验，用精美视觉效果与动画传递温暖和快乐。">
+<title>今晚，星星为你亮起</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=JetBrains+Mono:wght@400;500&family=Ma+Shan+Zheng&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./src/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+<script>
+  window.__noelBooted = false;
+  // 带配色参数打开时，加载页先不显示默认的粉色：脚本就绪后由 theme.js 换成所选配色
+  if (/(?:^\?|&)(?:theme|hue)=/.test(location.search)) document.documentElement.classList.add("retheme");
+  setTimeout(function () {
+    if (!window.__noelBooted) {
+      var el = document.querySelector(".loading-text");
+      if (el) el.textContent = "正在加载，网络较慢请稍候…";
+    }
+  }, 8000);
+  setTimeout(function () {
+    if (!window.__noelBooted) {
+      var el = document.querySelector(".loading-text");
+      if (el) el.textContent = "资源加载失败，请刷新重试";
+    }
+  }, 25000);
+</script>
+</head><body>
+<main class="stage">
+  <div class="scene-frame" aria-hidden="true"></div>
+  <canvas id="scene" aria-label="NoelGreetings 圣诞祝福动画"></canvas>
+  <div class="vignette"></div>
+  <section id="editor" class="editor" aria-label="NoelGreetings 动画代码展示"></section>
+  <section id="message" class="message" aria-label="圣诞祝福"></section>
+  <div class="actions">
+    <button id="musicButton" class="ghost" type="button" aria-label="切换背景音乐">♪ 音乐</button>
+    <button id="colorButton" class="ghost" type="button" aria-label="选择配色" aria-expanded="false">颜色 <span>✦</span></button>
+    <button id="skipButton" class="ghost" type="button">跳过 <span>✦</span></button>
+    <button id="replayButton" class="ghost hidden" type="button">重播 <span>✦</span></button>
+  </div>
+  <header class="card-head"><div class="to" id="toName">TO · 阿欣</div><h1>今晚，星星为你亮起</h1><div class="en">A LITTLE CHRISTMAS WORLD FOR YOU</div></header>
+  <div id="photoCard" class="photo-card"></div>
+  <div class="hint" id="hint">左右滑动 · 点开一张回忆</div>
+  <div class="loading" id="loading"><span class="loading-star">✦</span><span class="loading-text">星星正在亮起…</span></div>
+</main>
+<script src="./config.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body></html>
