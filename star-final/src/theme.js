@@ -105,7 +105,7 @@ export const ROSE = {
   trailCore: lin(1, .95, .98), trailGlow: hex(0xe3a8c0), trailMist: hex(0xc986a8), trailStar: lin(1, .66, .76),   // 彗尾光带与粒子
 
   /* 圣诞树 */
-  needleDeep: lin(.92, .42, .55), needlePale: lin(1, .72, .78),   // 针叶：内膛深色 → 外层浅色
+  needleDeep: lin(.9, .36, .5), needlePale: lin(1, .72, .78),   // 针叶：内膛深色 → 外层浅色
   treeDust: lin(1, .82, .9),          // 树底光尘
   frostPoint: lin(1, .84, .9), starPoint: lin(1, .9, .95),      // 霜点、星芒（树尖爱心旁的小星共用）
   bulb: lin(1, .74, .82),              // 粉色灯泡，以及灯串照亮针叶的色调
@@ -116,7 +116,7 @@ export const ROSE = {
   glint: lin(1, .93, .97),            // 彩球挂上时的星芒
 
   /* 缎带、爱心、氛围 */
-  satin: hex(0xd49ab5),               // 树上的缎带
+  satin: hex(0xc986a8),               // 树上的缎带
   flareCore: hex(0xfff0f6), garlandGlow: hex(0xff9cc6),   // 缎带牵引端的星芒与柔光
   heartDeep: lin(.95, .42, .55), heartMid: lin(1, .62, .7), heartPale: lin(1, .84, .88),   // 爱心：底尖 → 中段 → 顶部
   heartGlow: hex(0xe3a8c0), heartRays: hex(0xf3d9c0),     // 爱心的柔光与背后的光芒

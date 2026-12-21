@@ -369,7 +369,7 @@ starShape.closePath();
 const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: .22, bevelEnabled: true, bevelThickness: .1, bevelSize: .07, bevelSegments: 4 });
 starGeo.translate(0, 0, -.11);
 const topStar = new THREE.Group();
-const starOuter = new THREE.Mesh(starGeo, new THREE.MeshPhysicalMaterial({ color: 0xd9b77a, metalness: .82, roughness: .22, emissive: 0x8a5a1e, emissiveIntensity: .22, clearcoat: .8, clearcoatRoughness: .12, iridescence: .32, iridescenceIOR: 1.31 }));
+const starOuter = new THREE.Mesh(starGeo, new THREE.MeshPhysicalMaterial({ color: 0xe8c47c, metalness: .82, roughness: .2, emissive: 0x9a6a24, emissiveIntensity: .38, clearcoat: .8, clearcoatRoughness: .12, iridescence: .32, iridescenceIOR: 1.31 }));
 const starCore = new THREE.Mesh(starGeo, new THREE.MeshPhysicalMaterial({ color: 0xfff2e4, roughness: .08, metalness: 0, clearcoat: 1, clearcoatRoughness: .06, iridescence: .32, transparent: true, opacity: .88, envMapIntensity: 1.4 }));
 starCore.scale.setScalar(.52); starCore.position.z = .1;
 topStar.add(starOuter, starCore);
