@@ -20,14 +20,15 @@ export const PALETTES = {
 export function giftMaterials({ box, ribbon, metal = 0 }) {
   return {
     // 珠光漆面：清漆高光 + 掠射角的彩虹薄膜（iridescence），盒身像陶瓷 / 贝母
-    box: new THREE.MeshPhysicalMaterial({
-      color: box, roughness: .24, metalness: 0, clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: 1.3,
-      sheen: .5, sheenColor: TH.boxSheen.hex, sheenRoughness: .7, iridescence: .38, iridescenceIOR: 1.3, iridescenceThicknessRange: [120, 400],
+    box: new THREE.MeshPhysicalMaterial({ // Astra 珍珠漆面
+      color: box, roughness: .24, metalness: .08, clearcoat: .75, clearcoatRoughness: .16, envMapIntensity: 1.15,
+      sheen: .5, sheenColor: TH.boxSheen.hex, sheenRoughness: .5, iridescence: .22, iridescenceIOR: 1.28, iridescenceThicknessRange: [180, 420],
     }),
-    ribbon: new THREE.MeshPhysicalMaterial({
-      color: ribbon, roughness: .42, metalness: metal, sheen: 1, sheenColor: TH.ribbonSheen.hex, sheenRoughness: .32,
-      clearcoat: .3, clearcoatRoughness: .35, side: THREE.DoubleSide,
+    ribbon: new THREE.MeshPhysicalMaterial({ // Astra 丝绸
+      color: ribbon, roughness: .32, metalness: Math.max(metal, .06), sheen: .7, sheenColor: TH.ribbonSheen.hex, sheenRoughness: .42,
+      clearcoat: .3, clearcoatRoughness: .2, side: THREE.DoubleSide,
     }),
+    gold: new THREE.MeshPhysicalMaterial({ color: 0xd9b77a, roughness: .22, metalness: .82, clearcoat: .35, clearcoatRoughness: .18, envMapIntensity: 1.2 }),
   };
 }
 
@@ -58,9 +59,9 @@ const wrap = (prof, axis, band) => stripGeo(
 
 // 一片缎带环（蝴蝶结的“耳”）：水滴形环路上带一点鼓起，缎带平摊在环平面内，再放大、抬升、转向、后仰
 function earGeometry(band, { az, scale, up, tilt }) {
-  const P = [[.035, .03, 0], [.13, .2, .035], [.3, .27, .03], [.43, .15, 0], [.36, .03, -.025], [.18, -.01, -.02], [.035, 0, 0]];
+  const P = [[.03, .02, 0], [.14, .17, .045], [.34, .23, .04], [.5, .12, 0], [.42, .0, -.03], [.2, -.025, -.025], [.03, 0, 0]];
   const pts = new THREE.CatmullRomCurve3(P.map(p => V(...p))).getSpacedPoints(64);
-  const geo = stripGeo(pts, band * .5, null, { faceAt: () => Z, cols: 5, curl: .35 });
+  const geo = stripGeo(pts, band * .4, null, { faceAt: () => Z, cols: 6, curl: .55 });
   geo.applyMatrix4(new THREE.Matrix4().makeRotationX(tilt)
     .multiply(new THREE.Matrix4().makeRotationY(az))
     .multiply(new THREE.Matrix4().makeRotationZ(up))
@@ -97,24 +98,35 @@ export function createGift({ w = 1, h = .72, lidH = .21, over = .055, band = .13
 
   const lidMesh = new THREE.Mesh(roundedBox(w + over * 2, lidH, w + over * 2, r, { rc: .06 }), mats.box);
   lidMesh.position.y = lidH / 2; lid.add(lidMesh);
+  // 香槟金细边：盖缘 + 盒身沿口（Astra：窄金边建立精致度）
+  if (mats.gold) {
+    const trim = (ww, y) => { const g = new THREE.Group();
+      for (const [x, z, sx, sz] of [[0, ww/2, ww, .014], [0, -ww/2, ww, .014], [ww/2, 0, .014, ww], [-ww/2, 0, .014, ww]]) {
+        const e = new THREE.Mesh(new THREE.BoxGeometry(sx, .016, sz), mats.gold); e.position.set(x, y, z); g.add(e); }
+      return g; };
+    lid.add(trim(w + over * 2 + .004, .012));
+    group.add(trim(w + .004, h - .012));
+    group.add(trim(w + .004, .014));
+  }
 
   // 蝴蝶结：左右两片主环 + 靠前两片小环 + 中央结 + 两条飘带，全部合并成一次绘制
   const k = w, bowY = lidH;
-  const knot = roundedBox(.13 * k, .11 * k, .15 * k, .035 * k, { rc: .04 * k });
+  const knot = roundedBox(.1 * k, .085 * k, .12 * k, .03 * k, { rc: .035 * k });
   knot.applyMatrix4(new THREE.Matrix4().makeTranslation(0, bowY + .05 * k, 0));
   const bow = [
-    earGeometry(band, { az: 0, scale: k, up: .5, tilt: -.22 }),
-    earGeometry(band, { az: Math.PI, scale: k, up: .5, tilt: -.22 }),
-    earGeometry(band, { az: .62, scale: k * .74, up: .95, tilt: -.5 }),
-    earGeometry(band, { az: Math.PI - .62, scale: k * .74, up: .95, tilt: -.5 }),
+    earGeometry(band, { az: 0, scale: k * 1.02, up: .36, tilt: -.38 }),
+    earGeometry(band, { az: Math.PI, scale: k * .96, up: .42, tilt: -.32 }),
+    earGeometry(band, { az: .62, scale: k * .62, up: .78, tilt: -.55 }),
+    earGeometry(band, { az: Math.PI - .62, scale: k * .58, up: .84, tilt: -.5 }),
     tailGeometry(band, 1, lidHalf, lidH), tailGeometry(band, -1, lidHalf, lidH),
   ].map(g => { g.translate(0, bowY, 0); return g; });
-  const lidRibbon = new THREE.Mesh(mergeGeos([...planes.map(a => wrap(lidLoop, a, band)), ...bow, knot]), mats.ribbon);
+  const lidRibbon = new THREE.Mesh(mergeGeos([...planes.map(a => wrap(lidLoop, a, band)), ...bow]), mats.ribbon);
   lid.add(lidRibbon);
+  const knotMesh = new THREE.Mesh(knot, mats.gold || mats.ribbon); lid.add(knotMesh); // 香槟金结心
 
   lid.position.y = h; group.add(lid);
   // 盒身表面标记：入场星芒只往这些面上落（见 entrance.js），光柱、精灵等效果件不算
-  for (const m of [body, floor, bodyRibbon, lidMesh, lidRibbon]) m.userData.skin = true;
+  for (const m of [body, floor, bodyRibbon, lidMesh, lidRibbon, knotMesh]) m.userData.skin = true;
   return { group, lid, h, lidH };
 }
 
@@ -205,8 +217,8 @@ export function createGifts(softTex, pixelRatio = 1) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex, color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     s.scale.set(scale, scale, 1); return s;
   };
-  const halo = sprite(TH.halo.hex, 4.8); halo.position.y = .5; hero.group.add(halo);
-  const haloCore = sprite(TH.pearl.hex, 2.1); haloCore.position.y = .55; hero.group.add(haloCore);
+  const halo = sprite(TH.halo.hex, 3.9); halo.position.y = .5; hero.group.add(halo);
+  const haloCore = sprite(TH.pearl.hex, 1.7); haloCore.position.y = .55; hero.group.add(haloCore);
   // 地面光晕与冲击环以礼物为中心（礼物不在世界原点：光柱必须穿过圆环的圆心）
   const groundGlow = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), new THREE.MeshBasicMaterial({ map: softTex, color: TH.groundGlow.hex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
   groundGlow.rotation.x = -Math.PI / 2; groundGlow.position.set(GIFT_LAYOUT[0].x, .012, GIFT_LAYOUT[0].z); root.add(groundGlow);
@@ -258,9 +270,9 @@ export function createGifts(softTex, pixelRatio = 1) {
 
     const nearFade = T < PHASE.spiral.start ? 1 : 1 - .82 * easeInOutSine(phaseT(PHASE.spiral, T));
     const breathe = Math.sin(T * 2.6);
-    const haloPre = .2 + breathe * .04, haloPost = .26 + Math.sin(T * 2.4) * .04;
-    const corePre = .26 + breathe * .05, corePost = .3;
-    const groundPre = .2 + breathe * .035, groundPost = .27 + Math.sin(T * 2.2) * .035;
+    const haloPre = .1 + breathe * .02, haloPost = .14 + Math.sin(T * 2.4) * .02;
+    const corePre = .14 + breathe * .025, corePost = .17;
+    const groundPre = .1 + breathe * .018, groundPost = .14 + Math.sin(T * 2.2) * .018;
     halo.material.opacity = tIn * (haloPre + (haloPost - haloPre) * openP) * nearFade;
     haloCore.material.opacity = tIn * (corePre + (corePost - corePre) * openP) * nearFade;
     groundGlow.material.opacity = tIn * (groundPre + (groundPost - groundPre) * openP) * (1 + .2 * openP) * (T < PHASE.spiral.start ? 1 : nearFade);

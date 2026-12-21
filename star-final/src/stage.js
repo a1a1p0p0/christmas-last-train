@@ -15,13 +15,15 @@ export function createBackdrop(camera) {
       void main(){
         vec2 p = (vUv - vec2(.5, .56)) * vec2(uAspect, 1.);
         float d = length(p);
-        float glow = pow(max(0., 1. - d / .74), 3.) * .8;         // 主体身后一团柔光
-        float low = smoothstep(.45, -.7, p.y) * .16;               // 靠近地面处略亮，托住倒影
-        vec3 col = uInner * glow + uInner * low;
+        float glow = pow(max(0., 1. - d / .8), 3.) * .55;          // 主体身后一团柔光（收住，不铺满）
+        float low = smoothstep(.45, -.7, p.y) * .1;
+        vec3 top = vec3(.026,.013,.048), mid = vec3(.038,.02,.062), bot = vec3(.011,.009,.028); // 梅子紫渐变 #30213D→#392842→#211B31（线性近似）
+        vec3 col = mix(bot, mid, smoothstep(0., .55, vUv.y)) + mix(vec3(0.), top-mid, smoothstep(.55, 1., vUv.y));
+        col += uInner * glow * .55 + uInner * low;
         // 极光带（v3 新增）：顶部柔和粉紫青波浪
         float band = exp(-pow((vUv.y - .82 - .05*sin(vUv.x*9. + uTime*.25)), 2.) * 55.);
         float band2 = exp(-pow((vUv.y - .72 - .04*sin(vUv.x*7. - uTime*.18 + 2.)), 2.) * 70.);
-        col += vec3(.45,.75,.65) * band * .16 + vec3(.75,.5,.9) * band2 * .13;
+        col += vec3(.45,.75,.65) * band * .09 + vec3(.75,.5,.9) * band2 * .07;
         gl_FragColor = vec4(col, 1.);
       }`,
   });

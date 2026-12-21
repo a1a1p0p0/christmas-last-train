@@ -74,52 +74,52 @@ const hueOf = ink => { const [, a, b] = toLab(ink.lin); return toDeg(Math.atan2(
 
 export const ROSE = {
   /* 背景、灯光、后期 */
-  backdrop: hex(0x2a1017),             // 主体身后那团暗玫瑰（stage.js）
-  hemiSky: hex(0x5a2a44),              // 半球光的天光
+  backdrop: hex(0x392842),             // 主体身后那团暗玫瑰（stage.js）
+  hemiSky: hex(0x6b5a86),              // 半球光的天光
   hemiGround: hex(0x0a0408),           // 半球光的地面色
   keyLight: hex(0xfff0f5),             // 主光：近白，带一点主色
-  rimLight: hex(0xff9cc4),             // 轮廓光
+  rimLight: hex(0xdccbff),             // 轮廓光
   toneShadow: lin(1.02, .975, .985),   // 分离色调的暗部：沉下来的暖玫瑰（亮部的奶油金不变）
   flashColor: lin(1, .72, .78),        // 镜头闪白
   glowEdge: hex(0xffc3df),             // 柔光圆斑的边缘
-  envTop: hex(0x24101c), envMid: hex(0x4a1a33), envHorizon: hex(0x0d0509), envFloor: hex(0x030203),   // 影棚环境的暗玫瑰基底
-  envBox: [hex(0xffecf4), hex(0xffd6e8), hex(0xffaacd), hex(0xff78b4)],                             // 影棚的柔光箱
+  envTop: hex(0x30213d), envMid: hex(0x4a3558), envHorizon: hex(0x0d0509), envFloor: hex(0x030203),   // 影棚环境的暗玫瑰基底
+  envBox: [hex(0xfff6ea), hex(0xf3d9e2), hex(0xdccbff), hex(0xd9a7bc)],                             // 影棚的柔光箱
 
   /* 礼物 */
-  heroBox: hex(0xf6e6ec), heroRibbon: hex(0xff6fa5),       // 珍珠白盒 + 玫瑰粉缎带
-  blushBox: hex(0xf1bfd2), blushRibbon: hex(0xfff1f6),     // 粉盒 + 珍珠白缎带
-  wineBox: hex(0x5a1030),                                  // 深色盒（配香槟金缎带）
-  boxSheen: hex(0xffc9dc), ribbonSheen: hex(0xffe6ef),     // 珠光漆面 / 缎带的绒光
+  heroBox: hex(0xebc8d0), heroRibbon: hex(0xc986a8),       // 珍珠白盒 + 玫瑰粉缎带
+  blushBox: hex(0xe3b7c6), blushRibbon: hex(0xfff1f6),     // 粉盒 + 珍珠白缎带
+  wineBox: hex(0x4a2b45),                                  // 深色盒（配香槟金缎带）
+  boxSheen: hex(0xf5d6e4), ribbonSheen: hex(0xfff1e4),     // 珠光漆面 / 缎带的绒光
   dissolveGlow: lin(1, .5, .82),                           // 星尘凝形的前沿辉光
   giftLight: hex(0xffb6cf), bowLight: hex(0xffd0e0), innerGlow: hex(0xffd6e6),   // 盒内的光
   beam: lin(1, .45, .76),                                  // 开盖光柱
   spark: lin(1, .86, .94),                                 // 光柱里的星尘
-  halo: hex(0xff9ec2), pearl: hex(0xfff1f6),               // 盒后柔光与它的亮芯
-  groundGlow: hex(0xff8fb4), ringWave: hex(0xffa1c2),      // 地面光晕、开盖冲击环
+  halo: hex(0xe8b7c8), pearl: hex(0xfff1f6),               // 盒后柔光与它的亮芯
+  groundGlow: hex(0xd9a7bc), ringWave: hex(0xe3b7c6),      // 地面光晕、开盖冲击环
 
   /* 入场与漩涡 */
   streak: lin(1, .68, .82),            // 汇聚星芒、彗尾粒子里的主色星
-  wave: hex(0xffc4d0), rays: hex(0xffb4c0),                // 撞击涟漪、礼物背后的圣光
+  wave: hex(0xf3d9c0), rays: hex(0xf3d9c0),                // 撞击涟漪、礼物背后的圣光
   star: lin(1, .64, .74),             // 星轨螺旋与地面星河里的主色星
   cometHalo: hex(0xffbccb), cometLight: hex(0xffc4dc),     // 彗头的柔光、彗星点光
-  trailCore: lin(1, .95, .98), trailGlow: hex(0xff96b8), trailMist: hex(0xff6f9c), trailStar: lin(1, .66, .76),   // 彗尾光带与粒子
+  trailCore: lin(1, .95, .98), trailGlow: hex(0xe3a8c0), trailMist: hex(0xc986a8), trailStar: lin(1, .66, .76),   // 彗尾光带与粒子
 
   /* 圣诞树 */
-  needleDeep: lin(1, .18, .40), needlePale: lin(1, .63, .74),   // 针叶：内膛深色 → 外层浅色
+  needleDeep: lin(.92, .42, .55), needlePale: lin(1, .72, .78),   // 针叶：内膛深色 → 外层浅色
   treeDust: lin(1, .82, .9),          // 树底光尘
   frostPoint: lin(1, .84, .9), starPoint: lin(1, .9, .95),      // 霜点、星芒（树尖爱心旁的小星共用）
-  bulb: lin(1, .6, .82),              // 粉色灯泡，以及灯串照亮针叶的色调
+  bulb: lin(1, .74, .82),              // 粉色灯泡，以及灯串照亮针叶的色调
   dustStar: lin(1, .66, .74),         // 星尘形态的浅色亮点
-  front: lin(1, .8, .92), wire: lin(1, .8, .94), treeGlow: lin(1, .3, .62),   // 生长前沿、光线骨架、内透光
+  front: lin(1, .86, .9), wire: lin(1, .86, .92), treeGlow: lin(1, .55, .68),   // 生长前沿、光线骨架、内透光
   growthRing: hex(0xff9cc6),          // 生长环
-  baubleMetal: hex(0xf6b4c8), baublePearl: hex(0xfff5f9), baubleSheen: hex(0xffc9dd), baubleJewel: hex(0xe0166e),   // 彩球
+  baubleMetal: hex(0xe3b7c6), baublePearl: hex(0xfff5f9), baubleSheen: hex(0xffc9dd), baubleJewel: hex(0xb85c84),   // 彩球
   glint: lin(1, .93, .97),            // 彩球挂上时的星芒
 
   /* 缎带、爱心、氛围 */
-  satin: hex(0xff7aa2),               // 树上的缎带
+  satin: hex(0xd49ab5),               // 树上的缎带
   flareCore: hex(0xfff0f6), garlandGlow: hex(0xff9cc6),   // 缎带牵引端的星芒与柔光
-  heartDeep: lin(1, .2, .42), heartMid: lin(1, .5, .62), heartPale: lin(1, .84, .88),   // 爱心：底尖 → 中段 → 顶部
-  heartGlow: hex(0xff8fbc), heartRays: hex(0xffb6c8),     // 爱心的柔光与背后的光芒
+  heartDeep: lin(.95, .42, .55), heartMid: lin(1, .62, .7), heartPale: lin(1, .84, .88),   // 爱心：底尖 → 中段 → 顶部
+  heartGlow: hex(0xe3a8c0), heartRays: hex(0xf3d9c0),     // 爱心的柔光与背后的光芒
   candleRose: lin(1, .6, .66), orbRose: lin(1, .68, .76), // 烛光、上浮光点里掺的主色
 
   /* 烟花、雪、闪光 */
@@ -129,9 +129,9 @@ export const ROSE = {
   flashGift: hex(0xffd7e6), flashBurst: hex(0xffc2da), flashHeart: hex(0xffa9cb),   // 开盒、爆散、爱心成形时的闪光
 
   /* 界面（style.css 里的默认值）*/
-  uiAccent: hex(0xff8fb8), uiSoft: hex(0xffd2e2),         // 主色、浅色（光标、按钮文字、TO 行）
-  uiKeyword: hex(0xff6e96), uiString: hex(0xffb9d3),      // 代码高亮：关键字、字符串
-  uiLine: hex(0xffb6c8), uiInk: hex(0x140a10),            // 按钮描边、按钮底色
+  uiAccent: hex(0xe3a8c0), uiSoft: hex(0xf5d6e4),         // 主色、浅色（光标、按钮文字、TO 行）
+  uiKeyword: hex(0xd49ab5), uiString: hex(0xf0c8d8),      // 代码高亮：关键字、字符串
+  uiLine: hex(0xe3b7c6), uiInk: hex(0x211b31),            // 按钮描边、按钮底色
 };
 
 /* ————— 主题 ————— */

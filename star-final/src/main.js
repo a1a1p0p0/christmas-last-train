@@ -47,12 +47,12 @@ renderer.setPixelRatio(softwareGPU && !qs.has("hq") ? .5 : Math.min(devicePixelR
 const px = renderer.getPixelRatio();
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
+renderer.toneMappingExposure = 1.12;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x010103);
 scene.environment = studioEnv(renderer); // 程序化影棚环境：漆面 / 缎面 / 金属的高光来源
-scene.environmentIntensity = .6;
+scene.environmentIntensity = .75;
 
 const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 200);
 camera.position.set(0, 1.35, 7.8);
@@ -73,9 +73,9 @@ controls.minPolarAngle = 0.15;
 controls.autoRotateSpeed = 0.45;
 
 /* 三点光：暖主光（左前上）+ 主色轮廓光（右后）+ 低强度环境，负责礼物盒 / 彩球 / 树干等实体 */
-const keyLight = new THREE.DirectionalLight(TH.keyLight.hex, 1.5); keyLight.position.set(-3, 6, 8); scene.add(keyLight);
-const rimLight = new THREE.DirectionalLight(TH.rimLight.hex, .9); rimLight.position.set(4, 5, -6); scene.add(rimLight);
-scene.add(new THREE.HemisphereLight(TH.hemiSky.hex, TH.hemiGround.hex, .3));
+const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.1); keyLight.position.set(-3, 6, 8); scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(TH.rimLight.hex, 1.3); rimLight.position.set(4, 5, -6); scene.add(rimLight);
+scene.add(new THREE.HemisphereLight(TH.hemiSky.hex, TH.hemiGround.hex, .5));
 
 /* ————— 舞台：背景与地面倒影 ————— */
 
@@ -366,12 +366,16 @@ const starShape = new THREE.Shape();
 for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? .22 : .52;
   const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? starShape.lineTo(x, y) : starShape.moveTo(x, y); }
 starShape.closePath();
-const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: .16, bevelEnabled: true, bevelThickness: .07, bevelSize: .05, bevelSegments: 3 });
-starGeo.translate(0, 0, -.08);
-const topStar = new THREE.Mesh(starGeo, new THREE.MeshPhysicalMaterial({ color: 0xffe2a0, metalness: .85, roughness: .18, emissive: 0xcc8a1e, emissiveIntensity: .55, clearcoat: 1, iridescence: .5 }));
+const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: .22, bevelEnabled: true, bevelThickness: .1, bevelSize: .07, bevelSegments: 4 });
+starGeo.translate(0, 0, -.11);
+const topStar = new THREE.Group();
+const starOuter = new THREE.Mesh(starGeo, new THREE.MeshPhysicalMaterial({ color: 0xd9b77a, metalness: .82, roughness: .22, emissive: 0x8a5a1e, emissiveIntensity: .22, clearcoat: .8, clearcoatRoughness: .12, iridescence: .32, iridescenceIOR: 1.31 }));
+const starCore = new THREE.Mesh(starGeo, new THREE.MeshPhysicalMaterial({ color: 0xfff2e4, roughness: .08, metalness: 0, clearcoat: 1, clearcoatRoughness: .06, iridescence: .32, transparent: true, opacity: .88, envMapIntensity: 1.4 }));
+starCore.scale.setScalar(.52); starCore.position.z = .1;
+topStar.add(starOuter, starCore);
 topStar.position.set(0, HEART_Y, TREE.z); topStar.scale.setScalar(.001); topStar.visible = false; scene.add(topStar);
 const starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex, color: 0xffd76a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
-starGlow.position.copy(topStar.position); starGlow.scale.set(2.6, 2.6, 1); scene.add(starGlow);
+starGlow.position.copy(topStar.position); starGlow.scale.set(1.7, 1.7, 1); scene.add(starGlow);
 let heartShift = 1e9, starLitAt = -1;
 const snow = createSnow({ count: lowEnd ? 900 : 1800, pixelRatio: px });
 scene.add(snow.points);
@@ -562,7 +566,7 @@ ribbonEl.addEventListener("pointerdown", e => { ribDown = [e.clientX, e.clientY]
 ribbonEl.addEventListener("pointermove", e => { if (!ribDown) return;
   const dx = e.clientX - ribDown[0], dy = e.clientY - ribDown[1];
   ribbonEl.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${dx * .08}deg)`;
-  if (Math.hypot(dx, dy) > 110 && act === "gift") { act = "weave"; gateT = 18.45; ribbonEl.classList.add("done");
+  if (Math.hypot(dx, dy) > 80 && act === "gift") { act = "weave"; gateT = 18.45; ribbonEl.classList.add("done");
     setHint("丝带正在为你织一棵树…"); chime(1318, .9, .1); setTimeout(() => chime(1760, .9, .08), 220); }
 });
 ribbonEl.addEventListener("pointerup", () => { ribDown = null; if (act === "gift") ribbonEl.style.transform = ""; });
@@ -576,16 +580,16 @@ starEl.addEventListener("pointermove", e => { if (!starDown) return;
 });
 starEl.addEventListener("pointerup", e => { if (!starDown) return; starDown = null;
   const r = targetEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-  if (Math.hypot(e.clientX - cx, e.clientY - cy) < 120 && act === "star") {
+  if (Math.hypot(e.clientX - cx, e.clientY - cy) < 95 && act === "star") {
     act = "photos"; gateT = 1e9; starLitAt = T; heartShift = 1e9;
     starEl.classList.remove("show"); targetEl.classList.remove("show");
     photoOrbit.setAppearAt(T + 1.6); setHint("左右滑动 · 点开一张回忆");
     [1568, 1975, 2637].forEach((f, i) => setTimeout(() => chime(f, 1.1, .1), i * 180));
     setTimeout(showConfess, 26000); // 照片幕停留后自动进告白（也可点下方按钮提前）
     const cb = document.createElement("button"); cb.id = "confessBtn"; cb.textContent = "✦ 看最后的惊喜";
-    cb.style.cssText = "position:fixed;right:16px;bottom:15%;z-index:8;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,226,170,.65);background:rgba(60,25,45,.5);color:#ffe9c4;font-size:14px";
+    cb.style.cssText = "position:fixed;right:14px;bottom:13.5%;z-index:8;padding:8px 14px;border-radius:999px;border:1px solid rgba(217,183,122,.6);background:rgba(33,27,49,.5);color:#ffe9c4;font-size:13px;backdrop-filter:blur(8px)";
     cb.onclick = () => { cb.remove(); showConfess(); }; document.body.append(cb);
-  } else { starEl.style.left = "50%"; starEl.style.top = "66%"; }
+  } else { starEl.style.left = "50%"; starEl.style.top = "68%"; }
 });
 let confessed = false;
 function showConfess() { if (confessed || act !== "photos") return; confessed = true; act = "confess";
@@ -616,8 +620,8 @@ const perfOn = qs.has("debug");
 // 镜头级的高光时刻：[时刻, 闪光, 缩放模糊, 光束, 光源位置]。各自按 e^(-9t) 独立衰减后叠加。
 // 强度都压得很轻 —— 这是圣诞祝福，不是打斗场面：只留一点“亮了一下”的呼吸感，不做镜头抖动
 const HITS = [
-  [ARRIVE, .045, .025, .16, entrance.origin],
-  [PHASE.open.start + .32, .07, .015, .4, GIFT_TOP],
+  [ARRIVE, .03, .015, .05, entrance.origin],
+  [PHASE.open.start + .32, .045, .01, .12, GIFT_TOP],
   [PHASE.scatter.start, .06, .035, .16, END],
   [PHASE.heart.start + .3, .045, 0, .15, heart.group.position],
 ];
@@ -699,7 +703,7 @@ function updateScene(T) {
   heart.update(T, heartShift);
   if (starLitAt > 0) { const k = clamp01((T - starLitAt) / 1.1), e = 1 - Math.pow(1 - k, 3);
     topStar.visible = true; topStar.scale.setScalar(Math.max(.001, e * (1 + Math.sin(T * 2.2) * .04)));
-    topStar.rotation.y = Math.sin(T * .7) * .35; starGlow.material.opacity = e * (.5 + Math.sin(T * 2.6) * .12); }
+    topStar.rotation.y = Math.sin(T * .7) * .35; starGlow.material.opacity = e * (.26 + Math.sin(T * 2.6) * .06); topStar.rotation.z = Math.sin(T * .9) * .06; }
   const tH = phaseT(PHASE.heart, T);
   flashAt(flashHeart, clamp01(tH / .5), 2.6, heart.group.position, .5);
 
@@ -710,13 +714,13 @@ function updateScene(T) {
   if (useMirror) mirror.sync();
 
   /* 泛光节奏：每个增强都带平滑包络，时间线边界处不出现亮度阶跃（幅度收着点，亮而不炸） */
-  let b = .55 + .03 * smoothstep(PHASE.idle.start, PHASE.idle.end, T);
-  if (T > PHASE.open.start) b += .3 * smoothstep(0, .28, tOpen) * Math.pow(1 - tOpen, 2);
+  let b = .38 + .015 * smoothstep(PHASE.idle.start, PHASE.idle.end, T);
+  if (T > PHASE.open.start) b += .14 * smoothstep(0, .28, tOpen) * Math.pow(1 - tOpen, 2);
   if (T > PHASE.scatter.start) {
     const ts = phaseT(PHASE.scatter, T);
-    b += .32 * smoothstep(0, .3, ts) * Math.pow(1 - ts, 1.6);
+    b += .15 * smoothstep(0, .3, ts) * Math.pow(1 - ts, 1.6);
   }
-  if (T > PHASE.heart.start) b += .3 * smoothstep(0, .25, tH) * Math.pow(1 - tH, 2);
+  if (T > PHASE.heart.start) b += .14 * smoothstep(0, .25, tH) * Math.pow(1 - tH, 2);
   bloom.strength = b;
 }
 

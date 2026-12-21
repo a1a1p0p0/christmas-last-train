@@ -133,7 +133,7 @@ export function createEntrance({ hero, dissolve, tier = 1 }) {
   const floorWave = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: ringTexture(), color: 0xffb9aa, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
   floorWave.rotation.x = -Math.PI / 2; floorWave.position.set(origin.x, .02, origin.z); floorWave.visible = false; group.add(floorWave);
   const rays = sprite(raysTexture(), TH.rays.hex); rays.material.depthTest = true;   // 圣光在礼物背后，被盒身遮挡
-  rays.position.set(origin.x, .75, origin.z); rays.scale.setScalar(6.4); rays.visible = false; group.add(rays);
+  rays.position.set(origin.x, .75, origin.z); rays.scale.setScalar(3.6); // Astra: 去满屏放射线，只留小柔光 rays.visible = false; group.add(rays);
 
   function update(T) {
     const on = T < 2.2;
@@ -148,9 +148,9 @@ export function createEntrance({ hero, dissolve, tier = 1 }) {
 
     const t1 = clamp01((T - ARRIVE) / .5), t2 = clamp01((T - ARRIVE) / .9), t3 = clamp01((T - ARRIVE) / 1.15);
     burst.visible = T >= ARRIVE && t1 < 1;
-    if (burst.visible) { burst.scale.setScalar(.6 + easeOutCubic(t1) * 3.4); burst.material.opacity = Math.pow(1 - t1, 2) * .6; burst.material.rotation = -.3 + T * .25; }
+    if (burst.visible) { burst.scale.setScalar(.6 + easeOutCubic(t1) * 3.4); burst.material.opacity = Math.pow(1 - t1, 2) * .35; burst.material.rotation = -.3 + T * .25; }
     wave.visible = T >= ARRIVE && t2 < 1;
-    if (wave.visible) { wave.scale.setScalar(.3 + easeOutQuint(t2) * 6.5); wave.material.opacity = Math.pow(1 - t2, 1.6) * .35; }
+    if (wave.visible) { wave.scale.setScalar(.3 + easeOutQuint(t2) * 6.5); wave.material.opacity = Math.pow(1 - t2, 1.6) * .2; }
     floorWave.visible = T >= ARRIVE && t3 < 1;
     if (floorWave.visible) { floorWave.scale.setScalar(.4 + easeOutQuint(t3) * 8); floorWave.material.opacity = Math.pow(1 - t3, 1.5) * .4; }
 
@@ -159,7 +159,7 @@ export function createEntrance({ hero, dissolve, tier = 1 }) {
     const tB = T - PHASE.open.start - .35;
     const surge = Math.exp(-tB * tB * 9) * .12;   // 开盒瞬间的涌动
     rays.visible = raysOn > 0;
-    if (rays.visible) { rays.material.opacity = raysOn * (.075 + .02 * Math.sin(T * 1.7)) + surge; rays.material.rotation = T * .04 + Math.sin(T * .3) * .05; }
+    if (rays.visible) { rays.material.opacity = raysOn * (.02 + .006 * Math.sin(T * 1.7)) + surge * .3; rays.material.rotation = T * .04 + Math.sin(T * .3) * .05; }
   }
   update(0);
   return { group, update, assembleMat, origin, count: N };

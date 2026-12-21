@@ -14,10 +14,10 @@ const DEPTH = 24;    // 绽放点离镜头的距离（树在 14–15，烟花开
 
 // 花型：n 星火数 / drag 空气阻力 / gravity 重力 / life 寿命 / speed 初速 / twinkle 熄灭前的爆闪程度
 const PATTERNS = {
-  heart:  { n: 360, drag: 2.6, gravity: .7,  life: 2.4, speed: 2.5, twinkle: .25 },
-  willow: { n: 640, drag: 1.1, gravity: 2.3, life: 3.4, speed: 4.6, twinkle: .9 },
-  peony:  { n: 500, drag: 2.5, gravity: 1.8, life: 2.7, speed: 4.3, twinkle: .45 },
-  ring:   { n: 420, drag: 2.4, gravity: 1.4, life: 2.5, speed: 4.0, twinkle: .35 },
+  heart:  { n: 220, drag: 2.6, gravity: .7,  life: 2.4, speed: 2.5, twinkle: .25 },
+  willow: { n: 300, drag: 1.1, gravity: 2.3, life: 3.4, speed: 4.6, twinkle: .9 },
+  peony:  { n: 260, drag: 2.5, gravity: 1.8, life: 2.7, speed: 4.3, twinkle: .45 },
+  ring:   { n: 220, drag: 2.4, gravity: 1.4, life: 2.5, speed: 4.0, twinkle: .35 },
 };
 // 六个槽位轮转：每个槽位一种花型、一套固定几何，按各自的节奏反复升空
 const SLOTS = [
@@ -104,7 +104,7 @@ const FRAG = GLSL_STAR + GLSL_STREAK_FRAG + `
   void main(){
     float a = streakShape(vUv, vStretch, vSeed * 6.28, vPx) * vA;
     if (a < .003) discard;
-    gl_FragColor = vec4(vColor * 2.0, a);
+    gl_FragColor = vec4(vColor * 1.35, a);
   }`;
 
 // 每颗星火的出发方向（花型自身的局部坐标：x 右、y 上、z 朝镜头），尾部留零给升空尾焰
@@ -141,7 +141,7 @@ export function createFireworks({ tier = 1, pixelRatio = 1, softTex = null, refs
     const pat = PATTERNS[def.pattern], n = Math.round(pat.n * tier), tail = Math.round(26 * Math.max(tier, .5)), total = n + tail;
     const seed = new Float32Array(total * 4), kind = new Float32Array(total), willow = def.pattern === "willow";
     // aSeed：x 相位 / y 尺寸 / z 初速系数 / w 色相
-    for (let i = 0; i < n; i++) seed.set([rng(), rng() < .05 ? rng.range(.14, .2) : rng.range(.07, .13), willow ? rng.range(.5, 1.3) : rng.range(.84, 1.16), rng()], i * 4);
+    for (let i = 0; i < n; i++) seed.set([rng(), rng() < .05 ? rng.range(.1, .14) : rng.range(.05, .09), willow ? rng.range(.5, 1.3) : rng.range(.84, 1.16), rng()], i * 4);
     for (let i = n; i < total; i++) { seed.set([rng(), rng.range(.05, .09), 1, rng()], i * 4); kind[i] = 1; }
     const mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,

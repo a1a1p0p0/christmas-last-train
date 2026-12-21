@@ -92,7 +92,7 @@ const OUTPUT = `
   }`;
 
 // 调色偏柔：饱和与对比都只提一点，暗角略深（把视线拢在主体上），色差很轻 —— 浪漫的夜，不是霓虹的夜
-const GRADING = { sat: 1.13, contrast: 1.02, vignette: .46, ca: .006, grain: .026 };
+const GRADING = { sat: 1.04, contrast: 1.0, vignette: .34, ca: .003, grain: .013 };
 
 export function createPost(renderer, scene, camera, { lowEnd = false, msaa = !lowEnd } = {}) {
   const quad = new FullScreenQuad(null);
@@ -101,8 +101,8 @@ export function createPost(renderer, scene, camera, { lowEnd = false, msaa = !lo
   // 运行时开关（调试 / 分档用）
   const opt = { dream: !lowEnd, fx: !lowEnd };
   // 紧凑泛光：星点周围的柔和辉光（半径大一些，光更“化得开”）；宽域泛光：铺满画面的柔光晕（低端档位省掉）
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .6, .55, .85);
-  const dream = new UnrealBloomPass(new THREE.Vector2(1, 1), .2, 1, .7);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .38, .32, .88); // Astra: threshold .88 strength .38 radius .32
+  const dream = new UnrealBloomPass(new THREE.Vector2(1, 1), .07, .7, .92);
   dream.renderToScreen = false;
   bloom.renderToScreen = false;
 

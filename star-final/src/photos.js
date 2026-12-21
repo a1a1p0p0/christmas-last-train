@@ -1,31 +1,30 @@
 // 情侣照片环绕轨道（本项目新增）：树点亮后照片从树下飞出，多层轨道环绕，
 // 左右滑动带动轨道旋转（惯性），点击照片飞向镜头并显示日期/回忆，点空白返回。
 import * as THREE from "three";
+import { roundedBox } from "./lib.js";
 
 export function createPhotoOrbit(scene, camera, canvas, cfg) {
   const group = new THREE.Group(); scene.add(group);
   const loader = new THREE.TextureLoader();
-  const pearl = new THREE.MeshPhysicalMaterial({ color: 0xfff3e8, roughness: .25, metalness: .1, iridescence: .6, clearcoat: 1 });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xe8c47c, metalness: 1, roughness: .25, emissive: 0x442a00 });
+  const pearl = new THREE.MeshPhysicalMaterial({ color: 0xf7e8e2, roughness: .24, metalness: .08, iridescence: .22, iridescenceIOR: 1.28, clearcoat: .75, clearcoatRoughness: .16 });
+  const gold = new THREE.MeshPhysicalMaterial({ color: 0xd9b77a, metalness: .82, roughness: .22, clearcoat: .35, emissive: 0x2a1c05 });
   const photos = (cfg.photos || []).slice(0, 6).map((p, i, arr) => {
     const g = new THREE.Group();
     const W = 1.18, H = 1.56;
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(W + .09, H + .09, .045), pearl); g.add(frame);
-    const trim = new THREE.Mesh(new THREE.BoxGeometry(W + .035, H + .035, .055), gold); trim.position.z = .004; g.add(trim);
+    const frame = new THREE.Mesh(roundedBox(W + .1, H + .1, .05, .015, { rc: .01 }), pearl); g.add(frame);
+    const trim = new THREE.Mesh(roundedBox(W + .04, H + .04, .058, .012, { rc: .008 }), gold); trim.position.z = .004; g.add(trim);
     const tex = loader.load(p.src); tex.colorSpace = THREE.SRGBColorSpace;
     const imgMat = new THREE.MeshBasicMaterial({ map: tex });
     const img = new THREE.Mesh(new THREE.PlaneGeometry(W, H), imgMat); img.position.z = .036; img.userData.photoIndex = i; g.add(img);
     const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), imgMat); back.position.z = -.036; back.rotation.y = Math.PI; g.add(back);
     // 珍珠串边
-    const beadGeo = new THREE.SphereGeometry(.021, 8, 8);
-    const pts = [];
-    for (let x = -W / 2; x <= W / 2; x += .092) { pts.push([x, H / 2 + .045]); pts.push([x, -H / 2 - .045]); }
-    for (let y = -H / 2; y <= H / 2; y += .092) { pts.push([-W / 2 - .045, y]); pts.push([W / 2 + .045, y]); }
+    const beadGeo = new THREE.SphereGeometry(.017, 10, 10);
+    const pts = [[-W/2-.05,H/2+.05],[W/2+.05,H/2+.05],[-W/2-.05,-H/2-.05],[W/2+.05,-H/2-.05],[0,H/2+.05],[0,-H/2-.05],[-W/2-.05,0],[W/2+.05,0]]; // Astra: 只点缀四角与中点，不排满
     const beads = new THREE.InstancedMesh(beadGeo, pearl, pts.length);
     const m = new THREE.Matrix4();
     pts.forEach(([x, y], j) => { m.setPosition(x, y, .03); beads.setMatrixAt(j, m); });
     g.add(beads);
-    g.userData = { img, data: p, angle: i / arr.length * Math.PI * 2, radius: 2.72 + (i % 2) * .45, y: 1.75 + (i % 3) * .62, phase: i * 1.7 };
+    g.userData = { img, data: p, angle: i / arr.length * Math.PI * 2, radius: 2.42 + (i % 2) * .38, y: 1.75 + (i % 3) * .62, phase: i * 1.7 };
     group.add(g); return g;
   });
 
@@ -84,7 +83,7 @@ export function createPhotoOrbit(scene, camera, canvas, cfg) {
       }
       g.position.copy(v);
       g.lookAt(camera.position.x, v.y, camera.position.z);
-      const s = ease * (i === focused ? 1 + focusK * .55 : 1);
+      const s = ease * 1.14 * (i === focused ? 1 + focusK * .5 : 1);
       g.scale.setScalar(Math.max(.001, s));
     });
   }

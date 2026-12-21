@@ -118,7 +118,7 @@ export function createHeart({ count = 3200, pixelRatio = 1, softTex = null }) {
   glow.scale.set(2.4, 2.4, 1); group.add(glow);
   // 背后的光芒：爱心成型后亮起，随心跳涌动
   const rays = new THREE.Sprite(new THREE.SpriteMaterial({ map: raysTexture(), color: TH.heartRays.hex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
-  rays.scale.set(5.6, 5.6, 1); rays.position.z = -.25; group.add(rays);
+  rays.scale.set(3.4, 3.4, 1); rays.position.z = -.25; group.add(rays);
   // 环绕的小星：倾斜环带上绕爱心公转
   const ON = 150, oSeed = new Float32Array(ON * 3), oPos = new Float32Array(ON * 3), oRng = createRng(515);
   for (let i = 0; i < ON; i++) oSeed.set([oRng() * TAU, oRng.range(.85, 1.25), oRng()], i * 3);
@@ -159,8 +159,8 @@ export function createHeart({ count = 3200, pixelRatio = 1, softTex = null }) {
     group.rotation.y = Math.sin(T * .55) * .38;                                             // 缓慢摇转，露出立体感
     mirror.position.copy(group.position); mirror.rotation.copy(group.rotation); mirror.scale.copy(group.scale);
     for (const m of [mat, mirrorMat]) { m.uniforms.uTime.value = T; m.uniforms.uGrow.value = tH; }
-    glow.material.opacity = Math.min(tH * 3, 1) * (.13 + pulse * .14 + Math.sin(T * 2.4) * .03);
-    rays.material.opacity = Math.min(tH * 2, 1) * (.1 + pulse * .2); rays.material.rotation = T * .06;
+    glow.material.opacity = Math.min(tH * 3, 1) * (.08 + pulse * .07 + Math.sin(T * 2.4) * .015);
+    rays.material.opacity = Math.min(tH * 2, 1) * (.035 + pulse * .06); rays.material.rotation = T * .06;
     orbMat.uniforms.uTime.value = T; orbMat.uniforms.uOn.value = smoothstep(0, .5, tH);
   }
   update(0);
