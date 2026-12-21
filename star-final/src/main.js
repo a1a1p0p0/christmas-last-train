@@ -770,6 +770,7 @@ function animate() {
     else if (act === "weave") { T = Math.min(T + dt, gateT);
       if (T >= gateT - .01) { T = gateT; act = "star"; starEl.classList.add("show"); targetEl.classList.add("show");
         setHint("把属于你的星星，放在最高处"); chime(1760, 1, .08); } }
+    else if (act === "star") { /* 等拖星，时钟停在织树完成 */ }
     else T += dt;
   }   // 起始页期间主时钟待命，场景停在第 0 帧
   if (perfOn) {
