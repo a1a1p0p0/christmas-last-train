@@ -1,0 +1,224 @@
+/* An enclosed photograph and a folded sheet of correspondence. */
+#letter {
+  --folio-ink: #233e35; --folio-berry: #78434e; --folio-paper: #f8f5eb;
+  --folio-reading: var(--letter-reading, Georgia, "Songti SC", SimSun, serif);
+  --folio-hand: var(--letter-hand, Cormorant, "Kaiti SC", KaiTi, Georgia, serif);
+}
+#letter .keepsake {
+  isolation: isolate; width: min(1080px, 100%);
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center;
+  gap: 0; padding: 4px 6px 8px; outline: 0; border: 0;
+  color: var(--folio-ink); background: none; box-shadow: none; transform: none;
+}
+#letter:not([hidden]) .keepsake { animation: none; }
+.folio-pocket {
+  position: relative; z-index: 0; min-width: 0; margin: 16px -18px 0 0;
+  padding: clamp(17px,2vw,26px) clamp(29px,3vw,42px) clamp(16px,2vw,25px) clamp(18px,2vw,25px);
+  transform: rotate(-2.45deg); border: 1px solid #748271; border-radius: 3px 0 0 4px;
+  background: repeating-linear-gradient(18deg,#b0c0a30b 0 .7px,transparent .8px 3px),
+    repeating-linear-gradient(103deg,#d2bb9b0d 0 .7px,transparent .8px 3px),
+    linear-gradient(112deg,#345347,#173e33 66%,#102e29);
+  box-shadow: 0 5px 8px #030c1482, 0 16px 34px #080b1361;
+}
+.folio-pocket::before {
+  content: ""; pointer-events: none; position: absolute; inset: 7px;
+  border: 1px solid #b3b49b58; border-radius: 1px;
+}
+.folio-pocket::after {
+  content: ""; position: absolute; top: 0; right: 7px; bottom: 0; width: 13px;
+  border-inline: 1px solid #41252b; background: linear-gradient(90deg,#733e4b,#442e37 70%,#82545d);
+}
+#letter .card-print {
+  position: relative; width: 100%; margin: 0; padding: 7px 7px 0;
+  border: 1px solid #d2cbb9; background: #f5f1e7; transform: rotate(.8deg);
+  box-shadow: 0 2px 7px #0b201c8c;
+}
+#letter .card-print::before, #letter .card-print::after { display: none; }
+#letter #card-photo { outline: 1px solid #2f3b3352; outline-offset: -1px; clip-path: inset(.4px round .65px); }
+#letter .card-print figcaption {
+  display: flex; align-items: center; gap: 17px; padding: 10px 7px 12px; text-align: start;
+}
+#letter .card-print figcaption::after {
+  content: ""; flex: 1; height: 1px; background: linear-gradient(90deg,#b5a18d6b,transparent);
+}
+#letter .card-print h2 {
+  margin: 0; color: #724750; letter-spacing: -.035em;
+  font: 500 italic clamp(22px,2.55vw,34px)/1 var(--serif);
+}
+#letter .card-writing {
+  position: relative; z-index: 1; width: 100%; min-width: 0; min-height: 440px;
+  padding: clamp(27px,3vw,42px) clamp(30px,4.4vw,60px) clamp(25px,3vw,42px);
+  transform: none; border: 1px solid #ded8ca; color: var(--folio-ink);
+  background: linear-gradient(180deg,transparent 65.4%,#9d908111 65.86%,#8c827320 66%,#ffffffa3 66.22%,transparent 66.85%),
+    repeating-linear-gradient(27deg,#b1a68d06 0 .6px,transparent .8px 4px),
+    radial-gradient(ellipse at 72% 13%,#fffefa94,transparent 74%),
+    linear-gradient(110deg,#e9e4d8,var(--folio-paper) 6%,#faf7ee 75%,#f3efe2);
+  box-shadow: -4px 4px 12px #1d292132, 0 1px 1px #a19579, 1px 3px 0 #ede7d8,
+    1px 4px 1px #b5aa94, 0 15px 43px #080e177c;
+}
+#letter .card-writing::before { display: none; }
+.folio-letterhead {
+  display: grid; justify-items: center; gap: 5px;
+  margin: 0 auto; width: fit-content; color: #234336;
+}
+.folio-crest {
+  position: relative; display: grid; place-items: center;
+  width: 31px; height: 36px; border: 1px solid #476353; border-radius: 48%;
+  outline: 1px solid #9a9a82; outline-offset: 2px;
+}
+.folio-crest::before, .folio-crest::after {
+  content: ""; position: absolute; top: 53%; height: 1px; width: 27px;
+  background: linear-gradient(90deg,transparent,#8b947e8f);
+}
+.folio-crest::before { right: calc(100% + 8px); }
+.folio-crest::after { left: calc(100% + 8px); transform: scaleX(-1); }
+#letter .folio-crest .fir { width: 17px; height: 19px; color: #45654f; }
+.folio-stationer { display: block; color: #2e483a; font: 600 clamp(25px,2.8vw,34px)/1 var(--serif); letter-spacing: -.045em; }
+.folio-date {
+  display: block; margin: 12px 0 0; padding-bottom: 10px; border-bottom: 1px solid #8c8f784a;
+  text-align: end; font: 500 13px/1.5 var(--folio-reading); color: #686458;
+}
+.folio-correspondence { margin-block-start: clamp(20px,2.2vw,29px); }
+#letter #card-to {
+  display: block; margin: 0 0 .48em;
+  color: var(--folio-ink); font: 500 clamp(23px,2.35vw,29px)/1.36 var(--folio-hand);
+  letter-spacing: .01em; overflow-wrap: anywhere; line-break: strict;
+}
+#letter #card-body {
+  display: block; min-height: 3.68em; max-width: 32em; margin: 0; padding: 0;
+  color: #2e3b34; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 400 clamp(16px,1.65vw,19px)/1.83 var(--folio-reading);
+  text-align: start; text-wrap: pretty; line-break: strict; word-break: normal;
+  background: none; letter-spacing: .018em;
+}
+#card-body .folio-paragraph { display: block; }
+#card-body .folio-paragraph ~ .folio-paragraph { margin-block-start: .54em; }
+#card-body .folio-paragraph:empty { min-height: .7em; margin-block-start: 0; }
+#letter #card-from {
+  position: relative; display: block; width: fit-content; max-width: 82%;
+  margin: 23px 0 0 auto; padding: 0; transform: none;
+  font: 500 clamp(25px,2.5vw,32px)/1.24 var(--folio-hand);
+  color: var(--folio-berry); text-align: end; overflow-wrap: anywhere;
+}
+#letter #card-from::before {
+  content: ""; position: absolute; right: calc(100% + 9px); top: .69em;
+  width: 19px; height: 1px; background: #9b6f7680;
+}
+html:lang(en) #letter #card-to { font-size: clamp(29px,3vw,37px); font-style: italic; letter-spacing: -.016em; }
+html:lang(en) #letter #card-body { max-width: 56ch; line-height: 1.62; letter-spacing: 0; }
+html:lang(en) #letter #card-from,
+#letter #card-from:lang(en) { font-family: var(--serif), var(--folio-hand); font-style: italic; }
+#letter #card-wish {
+  margin: 24px 0 0; padding: 12px 0 0; border: 0; border-top: 1px solid #a4938b59;
+  color: #674b55; font: 400 14px/1.65 var(--folio-reading); line-break: strict;
+}
+#letter #card-wish .icon { color: #8b606b; width: 13px; height: 13px; }
+#letter .letter-actions { position: relative; z-index: 2; }
+.letter-download {
+  position: relative; display: inline-flex; align-items: stretch; border-radius: 24px;
+  background: linear-gradient(110deg, #f6e4be, #e2c58b); border: 1px solid #f4dfae;
+  box-shadow: inset 0 0 0 2px #f5e7c676;
+}
+#letter #keep {
+  background: none; border: 0; box-shadow: none; border-radius: 23px 0 0 23px; min-height: 40px;
+  padding-inline: 16px 10px;
+}
+#letter #keep:hover { transform: none; background: #fff8dc55; }
+#letter-formats { display: flex; align-items: stretch; color: #3f4939; }
+#letter-formats summary {
+  display: grid; place-items: center; height: 100%; min-height: 40px; width: 35px;
+  list-style: none; cursor: pointer; border-radius: 0 23px 23px 0;
+}
+#letter-formats summary::marker { content: ""; }
+#letter-formats summary::-webkit-details-marker { display: none; }
+#letter-formats summary::before {
+  content: ""; position: absolute; top: 10px; bottom: 10px; width: 1px; margin-left: -34px;
+  background: #7b6e4354;
+}
+#letter-formats summary > span {
+  display: block; width: 7px; height: 7px; margin-top: -4px; rotate: 45deg; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+}
+#letter-formats summary:hover, #letter-formats[open] summary { background: #fff6d84d; }
+#letter-formats summary:focus-visible { outline: 2px solid #fff0c8; outline-offset: 4px; }
+#letter #save-postcard {
+  position: absolute; z-index: 2; bottom: calc(100% + 7px); left: 0; width: max-content; max-width: 80vw;
+  background: #f4e9d3; border: 1px solid #bda675; border-radius: 5px; color: #354d40;
+  box-shadow: 0 5px 15px #12201d66; font: 500 13px/1.4 DM, var(--cn);
+}
+#letter #save-postcard:hover { background: #fff5de; }
+@media (prefers-reduced-motion: no-preference) {
+  #letter:not([hidden]) .folio-pocket { animation: place-tree-photo .86s cubic-bezier(.19,.77,.21,1) both; }
+  #letter:not([hidden]) .card-writing { animation: lay-stationery 1.06s cubic-bezier(.19,.77,.21,1) both; }
+  #letter:not([hidden]) .card-writing::after {
+    content: ""; pointer-events: none; position: absolute; z-index: 2; inset: 66% -1px -1px;
+    transform-origin: center top;
+    background: linear-gradient(170deg, #e0dbce, #faf7ee 40%, #eee9db);
+    border: 1px solid #d6cbb5; box-shadow: 0 2px 5px #6d5b4238;
+    animation: unfold-stationery .99s .08s cubic-bezier(.29,.04,.23,1) both;
+  }
+  @keyframes place-tree-photo { from { opacity: 0; transform: translate(15px, 13px) rotate(-.7deg); } }
+  @keyframes lay-stationery { from { opacity: 0; transform: perspective(850px) translate(-9px, 17px) rotateY(-9deg) rotate(1deg); } }
+  @keyframes unfold-stationery {
+    0%, 17% { transform: perspective(650px) rotateX(165deg); opacity: .96; }
+    75% { transform: perspective(650px) rotateX(15deg); opacity: .76; }
+    100% { transform: perspective(650px) rotateX(0deg); opacity: 0; visibility: hidden; }
+  }
+}
+
+@media (max-width: 680px) {
+  #letter .keepsake { width: min(440px,100%); grid-template-columns: minmax(0,1fr); gap: 0; padding: 1px 1px 4px; }
+  .folio-pocket { width: 77%; margin: 0 auto -13px; padding: 10px 11px 14px; transform: rotate(-2deg); }
+  .folio-pocket::before { inset: 5px; }
+  .folio-pocket::after { width: 5px; right: 2px; }
+  #letter .card-print { padding: 4px 4px 0; }
+  #letter .card-print figcaption { padding: 5px 4px 6px; gap: 8px; }
+  #letter .card-print h2 { font-size: 22px; }
+  #letter .card-writing { min-height: 0; padding: 22px clamp(18px,5.5vw,26px) 25px; }
+  .folio-letterhead { gap: 4px; }
+  .folio-crest { width: 21px; height: 25px; }
+  #letter .folio-crest .fir { width: 13px; height: 15px; }
+  .folio-crest::before,.folio-crest::after { width: 18px; }
+  .folio-stationer { font-size: 24px; }
+  .folio-date { margin: 6px 0 0; padding-bottom: 6px; font-size: 11px; }
+  .folio-correspondence { margin-block-start: 15px; }
+  #letter #card-to { font-size: 23px; margin-bottom: .28em; }
+  html:lang(en) #letter #card-to { font-size: 28px; }
+  #letter #card-body { font-size: 16px; line-height: 1.76; min-height: 3.52em; }
+  #letter #card-from { margin-top: 16px; font-size: 25px; }
+  #letter #card-wish { font-size: 13px; margin-top: 16px; padding-top: 8px; }
+  #letter .letter-actions { column-gap: 6px; }
+}
+@media (max-width: 360px) {
+  #letter .letter-actions { max-width: 100%; }
+  #letter #keep { padding-inline: 11px 6px; }
+  #letter-formats summary { width: 29px; }
+  #letter-formats summary::before { margin-left: -28px; }
+  #letter #regift { padding-inline: 9px; }
+}
+@media (max-width: 680px) and (max-height: 650px) {
+  .folio-pocket { width: 65%; }
+  .folio-letterhead { display: flex; align-items: center; gap: 7px; width: auto; }
+  .folio-stationer { font-size: 21px; }
+  .folio-crest { width: 16px; height: 20px; }
+  #letter .folio-crest .fir { width: 10px; height: 13px; }
+  .folio-crest::before, .folio-crest::after { display: none; }
+  .folio-date { margin-top: -16px; padding: 0 0 8px 132px; min-height: 24px; }
+  #letter .card-writing { padding-top: 19px; }
+}
+@media (max-height: 520px) and (min-width: 681px) {
+  #letter .keepsake { width: min(860px,98%); }
+  .folio-pocket { align-self: start; margin-top: 24px; padding: 11px 24px 14px 14px; }
+  #letter .card-writing { min-height: 250px; padding: 18px clamp(19px,2.8vw,35px) 22px; }
+  .folio-letterhead { display: flex; gap: 8px; align-items: center; }
+  .folio-crest { width: 17px; height: 21px; }
+  #letter .folio-crest .fir { width: 11px; height: 12px; }
+  .folio-crest::before,.folio-crest::after { display: none; }
+  .folio-stationer { font-size: 24px; }
+  .folio-date { margin-top: 4px; padding-bottom: 4px; font-size: 11px; }
+  .folio-correspondence { margin-top: 11px; }
+  #letter #card-to { margin-bottom: .25em; font-size: 22px; }
+  html:lang(en) #letter #card-to { font-size: 27px; }
+  #letter #card-body { font-size: 15px; min-height: 3em; }
+  #letter #card-from { font-size: 24px; margin-top: 10px; }
+  #letter #card-wish { margin-top: 12px; padding-top: 6px; }
+}
